@@ -11,9 +11,10 @@ android {
         applicationId = "com.sasahussein.novavpn"
         minSdk = 24
         targetSdk = 33
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0-test"
         resourceConfigurations += listOf("en", "ar")
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     signingConfigs {
@@ -41,7 +42,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { viewBinding = false; buildConfig = true }
-    packaging { resources.excludes += setOf("META-INF/*.kotlin_module") }
+    packaging {
+        resources.excludes += setOf("META-INF/*.kotlin_module")
+        jniLibs { useLegacyPackaging = true }
+    }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 

@@ -412,6 +412,15 @@ class MainActivity : AppCompatActivity() {
                 sub.text = res
             }
         }
+        v.findViewById<View>(R.id.rowMasque).setOnClickListener {
+            val out = v.findViewById<TextView>(R.id.tvMasque)
+            out.visibility = View.VISIBLE
+            out.text = "Starting the test\u2026"
+            lifecycleScope.launch {
+                val res = withContext(Dispatchers.IO) { Masque.run(this@MainActivity) }
+                out.text = res.lines.joinToString("\n")
+            }
+        }
         v.findViewById<View>(R.id.rowCheck).setOnClickListener {
             val out = v.findViewById<TextView>(R.id.tvCheck)
             out.visibility = View.VISIBLE

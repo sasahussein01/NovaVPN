@@ -39,6 +39,7 @@ id ring
 id rowAlwaysOn
 id rowCheck
 id rowImport
+id rowMasque
 id rowRefresh
 id sub
 id subtitle
@@ -48,6 +49,7 @@ id tvDown
 id tvFlag
 id tvHandshake
 id tvIp
+id tvMasque
 id tvRefreshSub
 id tvSession
 id tvStatus

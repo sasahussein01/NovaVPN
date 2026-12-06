@@ -3499,6 +3499,7 @@ id rounded
 id rowAlwaysOn
 id rowCheck
 id rowImport
+id rowMasque
 id rowRefresh
 id row_index_key
 id save_non_transition_alpha
@@ -3619,6 +3620,7 @@ id tvDown
 id tvFlag
 id tvHandshake
 id tvIp
+id tvMasque
 id tvRefreshSub
 id tvSession
 id tvStatus

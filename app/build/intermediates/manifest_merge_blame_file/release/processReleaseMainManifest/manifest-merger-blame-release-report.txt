@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.sasahussein.novavpn"
-4    android:versionCode="3"
-5    android:versionName="1.0.2" >
+4    android:versionCode="4"
+5    android:versionName="1.1.0-test" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="24"
@@ -33,62 +33,63 @@
 20-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
 21
 22    <application
-22-->/downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-32:19
+22-->/downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-33:19
 23        android:allowBackup="true"
 23-->/downloads/novavpn/app/src/main/AndroidManifest.xml:8:9-35
 24        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
 24-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
-25        android:extractNativeLibs="false"
+25        android:extractNativeLibs="true"
+25-->/downloads/novavpn/app/src/main/AndroidManifest.xml:9:9-41
 26        android:label="@string/app_name"
-26-->/downloads/novavpn/app/src/main/AndroidManifest.xml:9:9-41
+26-->/downloads/novavpn/app/src/main/AndroidManifest.xml:10:9-41
 27        android:supportsRtl="true"
-27-->/downloads/novavpn/app/src/main/AndroidManifest.xml:10:9-35
+27-->/downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-35
 28        android:theme="@style/Theme.NovaVPN" >
-28-->/downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-45
+28-->/downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-45
 29        <activity
-29-->/downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-21:20
+29-->/downloads/novavpn/app/src/main/AndroidManifest.xml:13:9-22:20
 30            android:name="com.sasahussein.novavpn.MainActivity"
-30-->/downloads/novavpn/app/src/main/AndroidManifest.xml:13:13-41
+30-->/downloads/novavpn/app/src/main/AndroidManifest.xml:14:13-41
 31            android:exported="true"
-31-->/downloads/novavpn/app/src/main/AndroidManifest.xml:14:13-36
+31-->/downloads/novavpn/app/src/main/AndroidManifest.xml:15:13-36
 32            android:screenOrientation="portrait"
-32-->/downloads/novavpn/app/src/main/AndroidManifest.xml:15:13-49
+32-->/downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-49
 33            android:windowSoftInputMode="adjustResize" >
-33-->/downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-55
+33-->/downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-55
 34            <intent-filter>
-34-->/downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-20:29
+34-->/downloads/novavpn/app/src/main/AndroidManifest.xml:18:13-21:29
 35                <action android:name="android.intent.action.MAIN" />
-35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:18:17-69
-35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:18:25-66
+35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:17-69
+35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:25-66
 36
 37                <category android:name="android.intent.category.LAUNCHER" />
-37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:17-77
-37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:27-74
+37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:20:17-77
+37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:20:27-74
 38            </intent-filter>
 39        </activity>
 40
 41        <service
-41-->/downloads/novavpn/app/src/main/AndroidManifest.xml:22:9-31:19
+41-->/downloads/novavpn/app/src/main/AndroidManifest.xml:23:9-32:19
 42            android:name="com.wireguard.android.backend.GoBackend$VpnService"
-42-->/downloads/novavpn/app/src/main/AndroidManifest.xml:23:13-78
+42-->/downloads/novavpn/app/src/main/AndroidManifest.xml:24:13-78
 43            android:exported="false"
-43-->/downloads/novavpn/app/src/main/AndroidManifest.xml:25:13-37
+43-->/downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-37
 44            android:foregroundServiceType="specialUse"
-44-->/downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-55
+44-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-55
 45            android:permission="android.permission.BIND_VPN_SERVICE" >
-45-->/downloads/novavpn/app/src/main/AndroidManifest.xml:24:13-69
+45-->/downloads/novavpn/app/src/main/AndroidManifest.xml:25:13-69
 46            <property
-46-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-105
+46-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-105
 47                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-47-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:23-82
+47-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:23-82
 48                android:value="vpn" />
-48-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:83-102
+48-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:83-102
 49
 50            <intent-filter>
-50-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-30:29
+50-->/downloads/novavpn/app/src/main/AndroidManifest.xml:29:13-31:29
 51                <action android:name="android.net.VpnService" />
-51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:29:17-65
-51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:29:25-62
+51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:17-65
+51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:25-62
 52            </intent-filter>
 53        </service>
 54

@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-33:12
-INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-33:12
-INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-33:12
-INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-33:12
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-34:12
+INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-34:12
+INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-34:12
+INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:2:1-34:12
 MERGED from [com.google.android.material:material:1.12.0] /home/sandbox/.gradle/caches/transforms-4/30dbe09adc47a6fa3161e128d9fbb6b2/transformed/material-1.12.0/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] /home/sandbox/.gradle/caches/transforms-4/269c9730016da6647904e71bb7dfb67f/transformed/constraintlayout-2.1.4/AndroidManifest.xml:2:1-11:12
 MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/sandbox/.gradle/caches/transforms-4/e97b8fec522e0237fe171c43b96f412b/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
@@ -75,8 +75,7 @@ ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:6:5-77
 	android:name
 		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:6:22-74
 application
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-32:19
-INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-32:19
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-33:19
 MERGED from [com.google.android.material:material:1.12.0] /home/sandbox/.gradle/caches/transforms-4/30dbe09adc47a6fa3161e128d9fbb6b2/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] /home/sandbox/.gradle/caches/transforms-4/30dbe09adc47a6fa3161e128d9fbb6b2/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] /home/sandbox/.gradle/caches/transforms-4/269c9730016da6647904e71bb7dfb67f/transformed/constraintlayout-2.1.4/AndroidManifest.xml:9:5-20
@@ -96,61 +95,61 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/sandb
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/sandbox/.gradle/caches/transforms-4/705c330e03d4e2fcb62a924d14782115/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/sandbox/.gradle/caches/transforms-4/705c330e03d4e2fcb62a924d14782115/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 	android:extractNativeLibs
-		INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:9:9-41
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:10:9-35
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-35
 	android:label
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:9:9-41
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:10:9-41
 	android:allowBackup
 		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:8:9-35
 	android:theme
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-45
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-45
 activity#com.sasahussein.novavpn.MainActivity
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-21:20
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:13:9-22:20
 	android:screenOrientation
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:15:13-49
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-49
 	android:windowSoftInputMode
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-55
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-55
 	android:exported
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:14:13-36
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:15:13-36
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:13:13-41
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:14:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-20:29
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:18:13-21:29
 action#android.intent.action.MAIN
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:18:17-69
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:19:17-69
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:18:25-66
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:19:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:19:17-77
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:20:17-77
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:19:27-74
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:20:27-74
 service#com.wireguard.android.backend.GoBackend$VpnService
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:22:9-31:19
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:23:9-32:19
 MERGED from [com.wireguard.android:tunnel:1.0.20230706] /home/sandbox/.gradle/caches/transforms-4/9571af9649d29e648fc6ed413c4f7a2b/transformed/tunnel-1.0.20230706/AndroidManifest.xml:12:9-19:19
 MERGED from [com.wireguard.android:tunnel:1.0.20230706] /home/sandbox/.gradle/caches/transforms-4/9571af9649d29e648fc6ed413c4f7a2b/transformed/tunnel-1.0.20230706/AndroidManifest.xml:12:9-19:19
 	android:exported
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:25:13-37
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-37
 	android:permission
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:24:13-69
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:25:13-69
 	android:foregroundServiceType
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-55
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-55
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:23:13-78
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:24:13-78
 property#android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-105
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-105
 	android:value
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:27:83-102
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:28:83-102
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:27:23-82
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:28:23-82
 intent-filter#action:name:android.net.VpnService
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-30:29
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:29:13-31:29
 action#android.net.VpnService
-ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:29:17-65
+ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:30:17-65
 	android:name
-		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:29:25-62
+		ADDED from /downloads/novavpn/app/src/main/AndroidManifest.xml:30:25-62
 uses-sdk
 INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /downloads/novavpn/app/src/main/AndroidManifest.xml
