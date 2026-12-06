@@ -3,6 +3,7 @@ package com.sasahussein.novavpn
 import android.content.Intent
 import android.net.VpnService
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private var lastRx = 0L
     private var lastTx = 0L
     private var lastTick = 0L
+    private var deadTicks = 0
     private var statsJob: Job? = null
 
     private lateinit var btnPower: View
@@ -84,8 +86,7 @@ class MainActivity : AppCompatActivity() {
         backend = GoBackend(this)
         tunnel = AppTunnel("nova") { state ->
             runOnUiThread {
-                up = state == Tunnel.State.UP
-                if (!up) stopStats()
+                if (state != Tunnel.State.UP) { up = false; stopStats() }
                 render()
             }
         }
@@ -105,6 +106,7 @@ class MainActivity : AppCompatActivity() {
 
         server = Servers.find(this, Prefs.selected(this))
         render()
+        tvIp.text = "IP  not connected"
 
         btnPower.setOnClickListener {
             if (busy) return@setOnClickListener
@@ -112,14 +114,24 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btnLocation).setOnClickListener { showLocations() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
-        refreshIp()
     }
 
     override fun onResume() {
         super.onResume()
-        runCatching { up = backend.getState(tunnel) == Tunnel.State.UP }
-        if (up) startStats() else refreshIp()
-        render()
+        lifecycleScope.launch {
+            val live = withContext(Dispatchers.IO) {
+                val st = runCatching { backend.getState(tunnel) == Tunnel.State.UP }.getOrDefault(false)
+                st && handshake() > 0
+            }
+            if (!live && up) {
+                withContext(Dispatchers.IO) { runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) } }
+                up = false
+                stopStats()
+            }
+            up = live
+            if (up) startStats() else probeExit()
+            render()
+        }
     }
 
     private fun ensurePermissionAndConnect() {
@@ -127,38 +139,91 @@ class MainActivity : AppCompatActivity() {
         if (prep != null) permLauncher.launch(prep) else startConnect()
     }
 
+    /** Latest handshake seen by the tunnel itself. 0 means the tunnel has never come up. */
+    private fun handshake(): Long = try {
+        val st = backend.getStatistics(tunnel)
+        val key = st.peers().firstOrNull()
+        if (key == null) 0L else st.peer(key)?.latestHandshakeEpochMillis() ?: 0L
+    } catch (e: Exception) { 0L }
+
+    private fun waitHandshake(budgetMs: Long): Boolean {
+        val t0 = SystemClock.elapsedRealtime()
+        while (SystemClock.elapsedRealtime() - t0 < budgetMs) {
+            if (handshake() > 0) return true
+            Thread.sleep(250)
+        }
+        return false
+    }
+
+    /**
+     * Brings the tunnel up and only reports success once the server has answered a handshake.
+     * Returns null on success, or a reason the tunnel is not usable. Always leaves the VpnService
+     * down when it fails, so the phone never keeps a tunnel that swallows traffic.
+     */
+    private fun openTunnel(s: Server): String? {
+        val base: String
+        val attempts: List<String?>
+        try {
+            if (s.isWarp) {
+                var conf = Prefs.warp(this)
+                if (conf == null) {
+                    val r = Warp.register()
+                    Warp.saveReg(this, r)
+                    conf = r.conf
+                }
+                base = conf
+                attempts = Warp.endpoints(this)
+            } else {
+                base = s.conf
+                attempts = listOf<String?>(null)
+            }
+        } catch (e: Exception) {
+            return "Could not register: " + (e.message ?: "network error")
+        }
+
+        var last = "no route to the server"
+        for (ep in attempts) {
+            val conf = if (ep == null) base else Warp.withEndpoint(base, ep)
+            val started = try {
+                backend.setState(tunnel, Tunnel.State.UP, Conf.parse(conf))
+                true
+            } catch (e: Exception) {
+                last = e.message ?: "could not start the tunnel"
+                false
+            }
+            if (!started) continue
+            if (waitHandshake(7000)) return null
+            runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+            last = "the server did not answer"
+        }
+        runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+        return "Could not connect: $last"
+    }
+
     private fun startConnect() {
         val s = server ?: Servers.all(this).first()
         busy = true
+        up = false
+        tvIp.text = "IP  checking\u2026"
+        tvHandshake.text = "\u2014"
         render()
         lifecycleScope.launch {
-            var error: String? = null
-            val ok = withContext(Dispatchers.IO) {
-                try {
-                    var conf = s.conf
-                    if (s.isWarp) {
-                        conf = Prefs.warp(this@MainActivity) ?: Warp.register().also { Prefs.setWarp(this@MainActivity, it) }
-                    }
-                    backend.setState(tunnel, Tunnel.State.UP, Conf.parse(conf))
-                    true
-                } catch (e: Exception) {
-                    error = e.message ?: e.javaClass.simpleName
-                    false
-                }
-            }
+            val err = withContext(Dispatchers.IO) { openTunnel(s) }
             busy = false
-            if (ok) {
+            if (err == null) {
                 up = true
                 startedAt = System.currentTimeMillis()
-                lastRx = 0; lastTx = 0; lastTick = 0
+                lastRx = 0; lastTx = 0; lastTick = 0; deadTicks = 0
                 render()
                 startStats()
-                delay(1200)
-                refreshIp()
+                probeExit()
             } else {
                 up = false
+                stopStats()
+                tvDown.text = "0.0"; tvUp.text = "0.0"; tvHandshake.text = "\u2014"; tvSession.text = ""
                 render()
-                toast("Could not connect: " + (error ?: "unknown error"))
+                toast(err)
+                probeExit()
             }
         }
     }
@@ -173,12 +238,26 @@ class MainActivity : AppCompatActivity() {
             stopStats()
             tvDown.text = "0.0"; tvUp.text = "0.0"; tvHandshake.text = "\u2014"; tvSession.text = ""
             render()
-            refreshIp()
+            probeExit()
+        }
+    }
+
+    private fun dropDead(reason: String) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) } }
+            up = false
+            busy = false
+            stopStats()
+            tvDown.text = "0.0"; tvUp.text = "0.0"; tvHandshake.text = "\u2014"; tvSession.text = ""
+            render()
+            toast(reason)
+            probeExit()
         }
     }
 
     private fun startStats() {
         stopStats()
+        deadTicks = 0
         statsJob = lifecycleScope.launch {
             while (isActive) {
                 val st = runCatching { backend.getStatistics(tunnel) }.getOrNull()
@@ -190,10 +269,11 @@ class MainActivity : AppCompatActivity() {
                         val dt = (now - lastTick).coerceAtLeast(1) / 1000.0
                         tvDown.text = String.format(Locale.US, "%.1f", (rx - lastRx) * 8.0 / 1e6 / dt)
                         tvUp.text = String.format(Locale.US, "%.1f", (tx - lastTx) * 8.0 / 1e6 / dt)
+                        // Sending with nothing coming back means the tunnel is dead, not idle.
+                        if ((tx - lastTx) > 0 && (rx - lastRx) == 0L) deadTicks++ else deadTicks = 0
                     }
                     lastRx = rx; lastTx = tx; lastTick = now
-                    val key = st.peers().firstOrNull()
-                    val hs = if (key != null) st.peer(key)?.latestHandshakeEpochMillis() ?: 0L else 0L
+                    val hs = handshake()
                     tvHandshake.text = if (hs > 0) {
                         val s = ((now - hs) / 1000).coerceAtLeast(0)
                         if (s < 60) "${s}s" else "${s / 60}m"
@@ -206,6 +286,10 @@ class MainActivity : AppCompatActivity() {
                         else -> String.format(Locale.US, "%.0f KB", total / 1024.0)
                     }
                     tvSession.text = String.format(Locale.US, "SESSION %02d:%02d  \u00B7  %s", secs / 60, secs % 60, human)
+                    if (deadTicks >= 10) {
+                        dropDead("No reply from the tunnel \u2014 disconnected")
+                        return@launch
+                    }
                 }
                 delay(1000)
             }
@@ -214,10 +298,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopStats() { statsJob?.cancel(); statsJob = null }
 
-    private fun refreshIp() {
+    /** The exit IP only ever comes from a request that went through a live tunnel. */
+    private fun probeExit() {
+        val wasUp = up
         lifecycleScope.launch {
-            val ip = withContext(Dispatchers.IO) { Ip.fetch() }
-            tvIp.text = if (ip != null) "IP  $ip" else "IP  unavailable"
+            val e = withContext(Dispatchers.IO) { if (wasUp) Trace.v4() else null }
+            tvIp.text = when {
+                e?.ip != null -> {
+                    val cc = e.country?.takeIf { it.isNotEmpty() }
+                    if (cc != null) "IP  ${e.ip}  \u00B7  $cc" else "IP  ${e.ip}"
+                }
+                wasUp -> "IP  unavailable"
+                else -> "IP  not connected"
+            }
         }
     }
 
@@ -225,10 +318,11 @@ class MainActivity : AppCompatActivity() {
         val s = server ?: Servers.all(this).first()
         tvCountry.text = if (s.isWarp) "Fastest \u00B7 Auto" else s.country
         tvFlag.text = s.flag
-        if (busy) {
-            tvStatus.text = if (up) getString(R.string.disconnecting) else getString(R.string.connecting)
-        } else {
-            tvStatus.text = if (up) getString(R.string.connected) else getString(R.string.tap_to_connect)
+        tvStatus.text = when {
+            busy && up -> getString(R.string.disconnecting)
+            busy -> getString(R.string.connecting)
+            up -> getString(R.string.connected)
+            else -> getString(R.string.tap_to_connect)
         }
         core.setBackgroundResource(if (up) R.drawable.core_on else R.drawable.core_off)
         ring.setBackgroundResource(if (up) R.drawable.ring_on else R.drawable.ring_off)
@@ -276,9 +370,31 @@ class MainActivity : AppCompatActivity() {
         dlg.show()
     }
 
+    /** Everything the app can tell about whether traffic is really leaving through the tunnel. */
+    private fun runCheck(): String {
+        val sb = StringBuilder()
+        val v4 = Trace.v4()
+        sb.append(if (v4?.ip != null)
+            "IPv4 exit  ${v4.ip}  ${v4.country ?: ""}  warp ${if (v4.warp) "on" else "off"}"
+        else "IPv4 exit  no answer")
+        val v6 = Trace.v6()
+        sb.append("\n").append(if (v6?.ip != null)
+            "IPv6 exit  ${v6.ip}  ${v6.country ?: ""}  warp ${if (v6.warp) "on" else "off"}"
+        else "IPv6 exit  no answer")
+        val servers = Dns.systemServers(this)
+        if (servers.isEmpty()) {
+            sb.append("\nDNS  no resolver reported")
+        } else {
+            val r = Dns.resolverIp(servers.first())
+            sb.append("\nDNS ${servers.first()}  answered by ${r ?: "no answer"}")
+        }
+        return sb.toString()
+    }
+
     private fun showSettings() {
         val dlg = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_settings, null)
+        v.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN " + BuildConfig.VERSION_NAME + " \u00B7 WireGuard"
         v.findViewById<View>(R.id.rowAlwaysOn).setOnClickListener {
             runCatching {
                 startActivity(Intent("android.settings.VPN_SETTINGS"))
@@ -294,6 +410,15 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 val res = withContext(Dispatchers.IO) { fetchServers() }
                 sub.text = res
+            }
+        }
+        v.findViewById<View>(R.id.rowCheck).setOnClickListener {
+            val out = v.findViewById<TextView>(R.id.tvCheck)
+            out.visibility = View.VISIBLE
+            out.text = "Checking\u2026"
+            lifecycleScope.launch {
+                val res = withContext(Dispatchers.IO) { runCheck() }
+                out.text = res
             }
         }
         dlg.setContentView(v)

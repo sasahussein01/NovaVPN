@@ -3497,6 +3497,7 @@ id right_side
 id ring
 id rounded
 id rowAlwaysOn
+id rowCheck
 id rowImport
 id rowRefresh
 id row_index_key
@@ -3612,6 +3613,7 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
+id tvCheck
 id tvCountry
 id tvDown
 id tvFlag

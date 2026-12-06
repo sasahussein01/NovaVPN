@@ -11,8 +11,8 @@ android {
         applicationId = "com.sasahussein.novavpn"
         minSdk = 24
         targetSdk = 33
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         resourceConfigurations += listOf("en", "ar")
     }
 
@@ -40,7 +40,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { viewBinding = false }
+    buildFeatures { viewBinding = false; buildConfig = true }
     packaging { resources.excludes += setOf("META-INF/*.kotlin_module") }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }

@@ -37,7 +37,7 @@ class ShotTest {
             v.findViewById<TextView>(R.id.tvHandshake).text = "4s"
             v.findViewById<TextView>(R.id.tvSession).text = "SESSION 01:24  ·  3.8 MB"
         } else {
-            v.findViewById<TextView>(R.id.tvIp).text = "IP  41.44.12.98"
+            v.findViewById<TextView>(R.id.tvIp).text = "IP  not connected"
         }
         val w = 1080
         val h = 2400
@@ -85,5 +85,26 @@ class ShotTest {
         c.drawColor(Color.parseColor("#070B12"))
         sheet.draw(c)
         FileOutputStream("/downloads/shots/sheet_locations.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun settingsSheet() {
+        val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_NovaVPN)
+        val sheet: View = LayoutInflater.from(ctx).inflate(R.layout.sheet_settings, null)
+        sheet.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN 1.0.2 \u00B7 WireGuard"
+        val chk = sheet.findViewById<TextView>(R.id.tvCheck)
+        chk.visibility = View.VISIBLE
+        chk.text = "IPv4 exit  104.28.233.155  US  warp on\n" +
+            "IPv6 exit  2a09:bac5:63be:17c8::1d1  US  warp on\n" +
+            "DNS 1.1.1.1  answered by 172.71.178.34"
+        val w = 1080
+        sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.AT_MOST))
+        sheet.layout(0, 0, w, sheet.measuredHeight)
+        val bmp = Bitmap.createBitmap(w, sheet.measuredHeight, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.parseColor("#070B12"))
+        sheet.draw(c)
+        FileOutputStream("/downloads/shots/sheet_settings.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

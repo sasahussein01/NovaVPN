@@ -37,10 +37,12 @@ id name
 id ping
 id ring
 id rowAlwaysOn
+id rowCheck
 id rowImport
 id rowRefresh
 id sub
 id subtitle
+id tvCheck
 id tvCountry
 id tvDown
 id tvFlag
