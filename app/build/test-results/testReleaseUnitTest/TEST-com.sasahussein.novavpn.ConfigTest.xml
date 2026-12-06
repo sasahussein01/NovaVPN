@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.sasahussein.novavpn.ConfigTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T13:47:24" hostname="modal" time="0.076">
+<testsuite name="com.sasahussein.novavpn.ConfigTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T13:50:12" hostname="modal" time="0.135">
   <properties/>
-  <testcase name="netherlandsConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.052"/>
-  <testcase name="warpConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.022"/>
+  <testcase name="generatedWarpConfigIsDualStackAndLeakFree" classname="com.sasahussein.novavpn.ConfigTest" time="0.104"/>
+  <testcase name="netherlandsConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.002"/>
+  <testcase name="endpointCanBeSwappedForFailover" classname="com.sasahussein.novavpn.ConfigTest" time="0.012"/>
+  <testcase name="warpConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.015"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
