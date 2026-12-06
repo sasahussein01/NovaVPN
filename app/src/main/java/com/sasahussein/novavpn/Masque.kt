@@ -141,8 +141,7 @@ object Masque {
         return false
     }
 
-    fun run(ctx: Context): Result {
-        val lines = ArrayList<String>()
+    fun run(ctx: Context, lines: MutableList<String> = ArrayList()): Result {
         var ok = false
         try {
             lines.add("Phone ABI  ${Build.SUPPORTED_ABIS.joinToString(", ")}")

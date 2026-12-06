@@ -416,9 +416,17 @@ class MainActivity : AppCompatActivity() {
             val out = v.findViewById<TextView>(R.id.tvMasque)
             out.visibility = View.VISIBLE
             out.text = "Starting the test\u2026"
+            val sink = java.util.Collections.synchronizedList(ArrayList<String>())
             lifecycleScope.launch {
-                val res = withContext(Dispatchers.IO) { Masque.run(this@MainActivity) }
-                out.text = res.lines.joinToString("\n")
+                val job = launch(Dispatchers.IO) { Masque.run(this@MainActivity, sink) }
+                // Show each step as it happens, so a slow registration does not look like a hang.
+                while (job.isActive) {
+                    val text = synchronized(sink) { sink.joinToString("\n") }
+                    if (text.isNotEmpty()) out.text = text
+                    delay(500)
+                }
+                val text = synchronized(sink) { sink.joinToString("\n") }
+                out.text = text.ifEmpty { "The test produced no output." }
             }
         }
         v.findViewById<View>(R.id.rowCheck).setOnClickListener {
