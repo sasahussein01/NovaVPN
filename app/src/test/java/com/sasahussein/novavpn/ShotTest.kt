@@ -91,7 +91,7 @@ class ShotTest {
     fun settingsSheet() {
         val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_NovaVPN)
         val sheet: View = LayoutInflater.from(ctx).inflate(R.layout.sheet_settings, null)
-        sheet.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN 1.1.0-test \u00B7 WireGuard"
+        sheet.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN 1.1.0-test2 \u00B7 WireGuard"
         val chk = sheet.findViewById<TextView>(R.id.tvCheck)
         chk.visibility = View.VISIBLE
         chk.text = "IPv4 exit  104.28.233.155  US  warp on\n" +
@@ -99,13 +99,14 @@ class ShotTest {
             "DNS 1.1.1.1  answered by 172.71.178.34"
         val mq = sheet.findViewById<TextView>(R.id.tvMasque)
         mq.visibility = View.VISIBLE
-        mq.text = "Phone ABI  arm64-v8a\n" +
-            "usque  4.2.1  (binary executed)\n" +
-            "WARP device  registered\n" +
+        mq.text = "Phone ABI  arm64-v8a, armeabi-v7a, armeabi\n" +
+            "usque  usque version: v4.2.1  (binary executed)\n" +
+            "WARP device  registered in 2.4 s\n" +
             "QUIC (UDP 443):\n" +
             "  exit 104.28.233.155  US  warp on\n" +
             "HTTP/2 (TCP 443):\n" +
-            "  exit 104.28.233.155  US  warp on"
+            "  exit 104.28.233.155  US  warp on\n" +
+            "MASQUE reaches Cloudflare from this phone."
         val w = 1080
         sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.AT_MOST))

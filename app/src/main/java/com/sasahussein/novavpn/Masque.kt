@@ -5,6 +5,7 @@ import android.os.Build
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.Locale
 import java.net.InetSocketAddress
 import java.net.Socket
 import javax.net.ssl.SSLSocket
@@ -55,11 +56,21 @@ object Masque {
     /** Runs a one-shot subcommand and returns exit code plus the last of its output. */
     private fun runOnce(ctx: Context, timeoutMs: Long, vararg args: String): Triple<Int, String, String> {
         val p = pb(ctx, *args).start()
+        // usque asks for a terminal on some commands; with a closed stdin it fails fast instead of hanging.
+        try { p.outputStream.close() } catch (_: Exception) { }
         val out = StringBuilder()
         val err = StringBuilder()
         val t1 = drain(p.inputStream, out)
         val t2 = drain(p.errorStream, err)
-        val done = p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        val killer = Thread {
+            try {
+                Thread.sleep(timeoutMs)
+                if (p.isAlive) p.destroyForcibly()
+            } catch (_: Exception) { }
+        }
+        killer.isDaemon = true
+        killer.start()
+        val done = p.waitFor(timeoutMs + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)
         if (!done) p.destroyForcibly()
         t1.join(1500); t2.join(1500)
         return Triple(if (done) p.exitValue() else -1, out.toString(), err.toString())
@@ -97,6 +108,7 @@ object Masque {
             log.add("  could not start usque: ${e.message}")
             return null
         }
+        try { p.outputStream.close() } catch (_: Exception) { }
         val err = StringBuilder()
         val out = StringBuilder()
         drain(p.errorStream, err)
@@ -165,14 +177,21 @@ object Masque {
 
             val cfg = File(workDir(ctx), "config.json")
             if (!cfg.exists()) {
-                lines.add("registering a WARP device\u2026")
-                val r = runOnce(ctx, 45000, "register", "-c", cfg.absolutePath)
+                lines.add("registering a WARP device (up to 45 s)\u2026")
+                val t0 = System.currentTimeMillis()
+                // -a accepts Cloudflare's terms: without it usque waits on a terminal prompt and never returns.
+                val r = runOnce(ctx, 45000, "register", "-a", "-n", "NovaVPN", "-c", cfg.absolutePath)
+                val secs = (System.currentTimeMillis() - t0) / 1000.0
                 if (r.first != 0 || !cfg.exists()) {
-                    lines.add("registration failed: exit ${r.first}, ${tail(r.second + r.third, 2).ifEmpty { "no output" }}")
+                    lines.add(String.format(Locale.US, "registration failed after %.1f s, exit %d", secs, r.first))
+                    val msg = tail(r.second + r.third, 3)
+                    lines.add("  usque said: " + msg.ifEmpty { "nothing" })
                     return Result(lines, false)
                 }
+                lines.add(String.format(Locale.US, "WARP device  registered in %.1f s", secs))
+            } else {
+                lines.add("WARP device  already registered")
             }
-            lines.add("WARP device  registered")
 
             lines.add("QUIC (UDP 443):")
             val quic = probe(ctx, false, cfg, lines)
@@ -185,6 +204,11 @@ object Masque {
             lines.add(if (ok) "MASQUE reaches Cloudflare from this phone." else "MASQUE did not reach Cloudflare on either transport.")
         } catch (e: Exception) {
             lines.add("test failed: ${e.message ?: e.javaClass.simpleName}")
+        } finally {
+            if (lines.isEmpty() || !(lines.last().startsWith("MASQUE ") || lines.last().startsWith("test failed") ||
+                        lines.last().startsWith("This phone") || lines.last().startsWith("usque binary"))) {
+                lines.add(if (ok) "MASQUE reaches Cloudflare from this phone." else "The test stopped without reaching Cloudflare.")
+            }
         }
         return Result(lines, ok)
     }

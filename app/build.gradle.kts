@@ -11,8 +11,8 @@ android {
         applicationId = "com.sasahussein.novavpn"
         minSdk = 24
         targetSdk = 33
-        versionCode = 4
-        versionName = "1.1.0-test"
+        versionCode = 5
+        versionName = "1.1.0-test2"
         resourceConfigurations += listOf("en", "ar")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
