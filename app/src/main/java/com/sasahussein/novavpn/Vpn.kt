@@ -56,7 +56,7 @@ object Prefs {
     fun tosAccepted(c: Context): Boolean = p(c).getBoolean("warp_tos", false)
     fun setTos(c: Context) = p(c).edit().putBoolean("warp_tos", true).apply()
     fun clearTos(c: Context) = p(c).edit().remove("warp_tos").apply()
-    fun engine(c: Context): String = p(c).getString("engine", "dns") ?: "dns"
+    fun engine(c: Context): String = p(c).getString("engine", "masque") ?: "masque"
     /** MASQUE transport: "auto" (measured), "quic" or "h2". */
     fun transport(c: Context): String = p(c).getString("transport", "auto") ?: "auto"
     fun setTransport(c: Context, v: String) = p(c).edit().putString("transport", v).apply()
