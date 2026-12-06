@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvSession: TextView
 
     private fun isMasque() = Prefs.engine(this) == "masque"
+    private fun isDns() = Prefs.engine(this) == "dns"
 
     private val permLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) startConnect() else {
@@ -89,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         backend = GoBackend(this)
         tunnel = AppTunnel("nova") { state ->
             runOnUiThread {
-                if (state != Tunnel.State.UP && !isMasque()) { up = false; stopStats() }
+                if (state != Tunnel.State.UP && !isMasque() && !isDns()) { up = false; stopStats() }
                 render()
             }
         }
@@ -121,6 +122,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (isDns()) {
+            up = DnsEngine.up
+            if (up) { if (startedAt == 0L) startedAt = System.currentTimeMillis(); startStats() } else stopStats()
+            render()
+            probeExit()
+            return
+        }
         if (isMasque()) {
             up = Engine.phase == Engine.Phase.CONNECTED
             if (up) { startedAt = System.currentTimeMillis(); startStats() } else stopStats()
@@ -211,7 +219,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startConnect() {
-        if (isMasque()) startMasque() else startWireGuard()
+        if (isDns()) startDns() else if (isMasque()) startMasque() else startWireGuard()
     }
 
     /**
@@ -240,6 +248,40 @@ class MainActivity : AppCompatActivity() {
         }
         dlg.setContentView(v)
         dlg.show()
+    }
+
+    /** DNS only: no registration, no terms. Connected only after a real lookup went through it. */
+    private fun startDns() {
+        busy = true
+        up = false
+        tvIp.text = "IP  checking\u2026"
+        tvHandshake.text = "\u2014"
+        tvDown.text = "0.0"; tvUp.text = "0.0"; tvSession.text = ""
+        render()
+        DnsEngine.reset()
+        DnsOnlyService.start(this)
+        lifecycleScope.launch {
+            var ok = false
+            val t0 = System.currentTimeMillis()
+            while (System.currentTimeMillis() - t0 < 8000 && !DnsEngine.up) delay(200)
+            if (DnsEngine.up) {
+                ok = withContext(Dispatchers.IO) {
+                    runCatching { java.net.InetAddress.getByName("cloudflare.com") }.isSuccess
+                } && DnsEngine.queries > 0
+            }
+            busy = false
+            if (ok) {
+                up = true
+                startedAt = System.currentTimeMillis()
+                lastRx = 0; lastTx = 0; lastTick = 0; deadTicks = 0
+                render(); startStats(); probeExit()
+            } else {
+                val why = if (DnsEngine.detail.isEmpty() || DnsEngine.up) "a test lookup did not go through Cloudflare" else DnsEngine.detail
+                DnsOnlyService.stop(this@MainActivity)
+                up = false
+                render(); toast("Could not connect: $why"); probeExit()
+            }
+        }
     }
 
     /** MASQUE: the service owns the tunnel and only reports connected once a real request got out. */
@@ -315,6 +357,14 @@ class MainActivity : AppCompatActivity() {
     private fun disconnect() {
         busy = true
         render()
+        if (isDns()) {
+            DnsOnlyService.stop(this)
+            busy = false; up = false
+            stopStats()
+            tvDown.text = "0.0"; tvUp.text = "0.0"; tvHandshake.text = "\u2014"; tvSession.text = ""
+            render(); probeExit()
+            return
+        }
         if (isMasque()) {
             lifecycleScope.launch {
                 MasqueService.stop(this@MainActivity)
@@ -358,9 +408,14 @@ class MainActivity : AppCompatActivity() {
         statsJob = lifecycleScope.launch {
             while (isActive) {
                 val masque = isMasque()
+                val dns = isDns()
                 var rx = 0L
                 var tx = 0L
-                if (masque) {
+                if (dns) {
+                    // Counters here are DNS answers, not bytes: nothing else passes through.
+                    rx = DnsEngine.queries
+                    tx = DnsEngine.queries
+                } else if (masque) {
                     rx = Engine.rx
                     tx = Engine.tx
                 } else {
@@ -370,12 +425,27 @@ class MainActivity : AppCompatActivity() {
                 val now = System.currentTimeMillis()
                 if (lastTick > 0) {
                     val dt = (now - lastTick).coerceAtLeast(1) / 1000.0
+                    if (dns) {
+                        tvDown.text = DnsEngine.queries.toString()
+                        tvUp.text = "0"
+                    } else {
                     tvDown.text = String.format(Locale.US, "%.1f", (rx - lastRx) * 8.0 / 1e6 / dt)
                     tvUp.text = String.format(Locale.US, "%.1f", (tx - lastTx) * 8.0 / 1e6 / dt)
+                    }
                     if (!masque && (tx - lastTx) > 0 && (rx - lastRx) == 0L) deadTicks++ else deadTicks = 0
                 }
                 lastRx = rx; lastTx = tx; lastTick = now
-                if (masque) {
+                if (dns) {
+                    tvHandshake.text = "DoH"
+                    if (!DnsEngine.up) {
+                        up = false
+                        stopStats()
+                        render()
+                        toast(if (DnsEngine.detail.isEmpty()) "DNS tunnel closed" else DnsEngine.detail)
+                        probeExit()
+                        return@launch
+                    }
+                } else if (masque) {
                     tvHandshake.text = "QUIC"
                     if (Engine.phase != Engine.Phase.CONNECTED) {
                         up = false
@@ -394,7 +464,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val secs = ((now - startedAt) / 1000).coerceAtLeast(0)
                 val total = rx + tx
-                val human = when {
+                val human = if (dns) "${DnsEngine.queries} DNS answers" else when {
                     total > 1024 * 1024 * 1024 -> String.format(Locale.US, "%.2f GB", total / 1073741824.0)
                     total > 1024 * 1024 -> String.format(Locale.US, "%.1f MB", total / 1048576.0)
                     else -> String.format(Locale.US, "%.0f KB", total / 1024.0)
@@ -414,6 +484,10 @@ class MainActivity : AppCompatActivity() {
     /** The exit IP only ever comes from a request that went through a live tunnel. */
     private fun probeExit() {
         val wasUp = up
+        if (isDns()) {
+            tvIp.text = if (wasUp) "DNS only  \u00B7  IP unchanged" else "IP  not connected"
+            return
+        }
         if (isMasque()) {
             val ip = Engine.exitIp
             tvIp.text = when {
@@ -441,7 +515,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun render() {
         val s = server ?: Servers.all(this).first()
-        tvCountry.text = if (isMasque()) "MASQUE \u00B7 Auto" else if (s.isWarp) "Fastest \u00B7 Auto" else s.country
+        tvCountry.text = if (isDns()) "DNS only \u00B7 Cloudflare" else if (isMasque()) "MASQUE \u00B7 Auto" else if (s.isWarp) "Fastest \u00B7 Auto" else s.country
         tvFlag.text = s.flag
         tvStatus.text = when {
             busy && up -> getString(R.string.disconnecting)
@@ -498,6 +572,10 @@ class MainActivity : AppCompatActivity() {
     /** Everything the app can tell about whether traffic is really leaving through the tunnel. */
     private fun runCheck(): String {
         val sb = StringBuilder()
+        if (isDns() && DnsEngine.up) {
+            val r = runCatching { java.net.InetAddress.getByName("one.one.one.one").hostAddress }.getOrNull()
+            return "DNS only  \u00B7  lookups go to Cloudflare over HTTPS\nTest lookup  ${r ?: "failed"}\nAnswers so far  ${DnsEngine.queries}\nYour IP is not changed"
+        }
         if (isMasque() && Engine.phase == Engine.Phase.CONNECTED) {
             val t = Masque.traceViaProxy()
             sb.append(if (t != null)
@@ -544,15 +622,18 @@ class MainActivity : AppCompatActivity() {
     private fun showSettings() {
         val dlg = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_settings, null)
-        v.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN " + BuildConfig.VERSION_NAME + " \u00B7 WireGuard + MASQUE"
+        v.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN " + BuildConfig.VERSION_NAME + " \u00B7 DNS + MASQUE + WireGuard"
         val engineSub = v.findViewById<TextView>(R.id.tvEngineSub)
         fun showEngine() {
-            engineSub.text = if (Prefs.engine(this) == "masque")
-                "MASQUE (HTTP/3) \u00B7 tap to switch" else "WireGuard \u00B7 tap to switch"
+            engineSub.text = when (Prefs.engine(this)) {
+                "dns" -> "DNS only (full speed) \u00B7 tap to switch"
+                "masque" -> "MASQUE full tunnel (HTTP/3) \u00B7 tap to switch"
+                else -> "WireGuard \u00B7 tap to switch"
+            }
         }
         showEngine()
         v.findViewById<View>(R.id.rowEngine).setOnClickListener {
-            val next = if (Prefs.engine(this) == "masque") "wireguard" else "masque"
+            val next = when (Prefs.engine(this)) { "dns" -> "masque"; "masque" -> "wireguard"; else -> "dns" }
             Prefs.setEngine(this, next)
             showEngine()
             if (up) disconnect()

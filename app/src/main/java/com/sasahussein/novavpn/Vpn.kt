@@ -56,7 +56,7 @@ object Prefs {
     fun tosAccepted(c: Context): Boolean = p(c).getBoolean("warp_tos", false)
     fun setTos(c: Context) = p(c).edit().putBoolean("warp_tos", true).apply()
     fun clearTos(c: Context) = p(c).edit().remove("warp_tos").apply()
-    fun engine(c: Context): String = p(c).getString("engine", "masque") ?: "masque"
+    fun engine(c: Context): String = p(c).getString("engine", "dns") ?: "dns"
     fun setEngine(c: Context, v: String) = p(c).edit().putString("engine", v).apply()
     fun selected(c: Context): String? = p(c).getString("selected", null)
     fun setSelected(c: Context, v: String) = p(c).edit().putString("selected", v).apply()
