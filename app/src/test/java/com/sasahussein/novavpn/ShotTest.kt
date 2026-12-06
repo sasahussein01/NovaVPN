@@ -117,4 +117,19 @@ class ShotTest {
         sheet.draw(c)
         FileOutputStream("/downloads/shots/sheet_settings.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test
+    fun consentSheet() {
+        val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_NovaVPN)
+        val sheet: View = LayoutInflater.from(ctx).inflate(R.layout.sheet_consent, null)
+        val w = 1080
+        sheet.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.AT_MOST))
+        sheet.layout(0, 0, w, sheet.measuredHeight)
+        val bmp = Bitmap.createBitmap(w, sheet.measuredHeight, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.parseColor("#070B12"))
+        sheet.draw(c)
+        FileOutputStream("/downloads/shots/sheet_consent.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

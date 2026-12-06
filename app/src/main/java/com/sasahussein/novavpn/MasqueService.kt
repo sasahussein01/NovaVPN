@@ -114,6 +114,10 @@ class MasqueService : VpnService() {
         Engine.reset()
         Engine.phase = Engine.Phase.CONNECTING
         try {
+            if (!Prefs.tosAccepted(this)) {
+                fail("Could not connect: Cloudflare's terms have not been accepted yet")
+                return
+            }
             Engine.detail = "Registering the tunnel\u2026"
             val why = StringBuilder()
             val cfg = Masque.ensureConfig(this, why)

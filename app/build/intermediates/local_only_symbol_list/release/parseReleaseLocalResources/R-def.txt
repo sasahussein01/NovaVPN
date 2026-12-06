@@ -11,6 +11,7 @@ color text
 color text_dim
 color white
 drawable bg_app
+drawable bg_btn_accent
 drawable bg_chip
 drawable bg_pill
 drawable bg_row
@@ -25,7 +26,9 @@ drawable ic_settings
 drawable ic_shield
 drawable ring_off
 drawable ring_on
+id btnContinue
 id btnLocation
+id btnNotNow
 id btnPower
 id btnSettings
 id core
@@ -55,10 +58,12 @@ id tvMasque
 id tvRefreshSub
 id tvSession
 id tvStatus
+id tvTerms
 id tvUp
 id tvVersion
 layout activity_main
 layout item_location
+layout sheet_consent
 layout sheet_locations
 layout sheet_settings
 string app_name

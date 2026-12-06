@@ -45,6 +45,9 @@ object Masque {
 
     fun configFile(ctx: Context): File = File(workDir(ctx), "config.json")
 
+    /** Forget the registered device. Used when the user has not accepted the terms. */
+    fun deleteConfig(ctx: Context) { runCatching { configFile(ctx).delete() } }
+
     private fun pb(ctx: Context, vararg args: String): ProcessBuilder {
         val bin = binary(ctx)
         val b = ProcessBuilder(listOf(bin.absolutePath) + args)

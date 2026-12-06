@@ -1,6 +1,7 @@
 package com.sasahussein.novavpn
 
 import android.content.Intent
+import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
 import android.os.SystemClock
@@ -213,8 +214,41 @@ class MainActivity : AppCompatActivity() {
         if (isMasque()) startMasque() else startWireGuard()
     }
 
+    /**
+     * Cloudflare's terms are the user's to accept, not ours. -a only ever runs after this tap,
+     * and the answer is remembered so it is asked once.
+     */
+    private fun showConsent(onAccept: () -> Unit) {
+        val dlg = BottomSheetDialog(this)
+        val v = layoutInflater.inflate(R.layout.sheet_consent, null)
+        v.findViewById<View>(R.id.tvTerms).setOnClickListener {
+            runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/")))
+            }.onFailure { toast("Search for Cloudflare application terms") }
+        }
+        v.findViewById<View>(R.id.btnNotNow).setOnClickListener {
+            Prefs.clearTos(this)
+            Masque.deleteConfig(this)
+            dlg.dismiss()
+            toast("Nothing was registered")
+            render()
+        }
+        v.findViewById<View>(R.id.btnContinue).setOnClickListener {
+            Prefs.setTos(this)
+            dlg.dismiss()
+            onAccept()
+        }
+        dlg.setContentView(v)
+        dlg.show()
+    }
+
     /** MASQUE: the service owns the tunnel and only reports connected once a real request got out. */
     private fun startMasque() {
+        if (!Prefs.tosAccepted(this)) {
+            busy = false
+            showConsent { startMasque() }
+            return
+        }
         busy = true
         up = false
         tvIp.text = "IP  checking\u2026"
@@ -490,6 +524,23 @@ class MainActivity : AppCompatActivity() {
         return sb.toString()
     }
 
+    /** The Settings test row: one request through the tunnel, streamed as it goes. */
+    private fun runMasqueTest(out: TextView) {
+        out.visibility = View.VISIBLE
+        out.text = "Starting the test\u2026"
+        val sink = java.util.Collections.synchronizedList(ArrayList<String>())
+        lifecycleScope.launch {
+            val job = launch(Dispatchers.IO) { Masque.run(this@MainActivity, sink) }
+            while (job.isActive) {
+                val text = synchronized(sink) { sink.joinToString("\n") }
+                if (text.isNotEmpty()) out.text = text
+                delay(500)
+            }
+            val text = synchronized(sink) { sink.joinToString("\n") }
+            out.text = text.ifEmpty { "The test produced no output." }
+        }
+    }
+
     private fun showSettings() {
         val dlg = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_settings, null)
@@ -526,19 +577,7 @@ class MainActivity : AppCompatActivity() {
         }
         v.findViewById<View>(R.id.rowMasque).setOnClickListener {
             val out = v.findViewById<TextView>(R.id.tvMasque)
-            out.visibility = View.VISIBLE
-            out.text = "Starting the test\u2026"
-            val sink = java.util.Collections.synchronizedList(ArrayList<String>())
-            lifecycleScope.launch {
-                val job = launch(Dispatchers.IO) { Masque.run(this@MainActivity, sink) }
-                while (job.isActive) {
-                    val text = synchronized(sink) { sink.joinToString("\n") }
-                    if (text.isNotEmpty()) out.text = text
-                    delay(500)
-                }
-                val text = synchronized(sink) { sink.joinToString("\n") }
-                out.text = text.ifEmpty { "The test produced no output." }
-            }
+            if (!Prefs.tosAccepted(this)) showConsent { runMasqueTest(out) } else runMasqueTest(out)
         }
         v.findViewById<View>(R.id.rowCheck).setOnClickListener {
             val out = v.findViewById<TextView>(R.id.tvCheck)

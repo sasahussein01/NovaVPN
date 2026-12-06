@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet" android:orientation="vertical"
+    android:paddingHorizontal="18dp" android:paddingTop="18dp" android:paddingBottom="26dp">
+
+    <View android:layout_width="38dp" android:layout_height="4dp"
+        android:layout_gravity="center_horizontal" android:background="@drawable/bg_chip" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:text="Before the tunnel starts"
+        android:textColor="@color/text" android:textSize="19sp" android:textStyle="bold" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="This tunnel needs a free Cloudflare WARP device for this phone. Tapping Continue registers one and accepts Cloudflare's terms for that free service on your behalf."
+        android:textColor="@color/text_dim" android:textSize="13sp" android:lineSpacingExtra="3dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:background="@drawable/bg_row"
+        android:orientation="vertical" android:padding="14dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="No account in your name, no email, no payment, no personal details."
+            android:textColor="@color/text" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Traffic that leaves through the tunnel is handled by Cloudflare, the same way the 1.1.1.1 app handles it."
+            android:textColor="@color/text" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="You can stop using it whenever you like by switching the engine back to WireGuard in Settings."
+            android:textColor="@color/text" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/tvTerms" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginTop="14dp"
+        android:text="Read Cloudflare's terms" android:textColor="@color/accent"
+        android:textSize="13sp" android:textStyle="bold" android:paddingVertical="4dp"
+        android:clickable="true" android:focusable="true" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:orientation="horizontal">
+
+        <TextView android:id="@+id/btnNotNow" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="46dp"
+            android:gravity="center" android:text="Not now"
+            android:textColor="@color/text_dim" android:textSize="15sp"
+            android:clickable="true" android:focusable="true" />
+
+        <TextView android:id="@+id/btnContinue" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="46dp"
+            android:background="@drawable/bg_btn_accent" android:gravity="center"
+            android:text="Continue" android:textColor="#04140E" android:textSize="15sp"
+            android:textStyle="bold" android:clickable="true" android:focusable="true" />
+    </LinearLayout>
+</LinearLayout>
