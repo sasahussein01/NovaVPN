@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Nova VPN</string>
+    <string name="tap_to_connect">Tap to connect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected">Connected</string>
+    <string name="disconnecting">Disconnecting…</string>
+    <string name="download">DOWNLOAD</string>
+    <string name="upload">UPLOAD</string>
+    <string name="handshake">HANDSHAKE</string>
+</resources>

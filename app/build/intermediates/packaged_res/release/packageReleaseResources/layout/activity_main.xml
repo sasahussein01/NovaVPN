@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_app">
+
+    <View android:id="@+id/glow" android:layout_width="380dp" android:layout_height="380dp"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="70dp"
+        android:background="@drawable/glow" android:alpha="0.0" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingHorizontal="22dp"
+        android:paddingTop="18dp" android:paddingBottom="26dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp"
+                android:src="@drawable/ic_shield" android:tint="@color/accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="9dp" android:text="NOVA VPN"
+                android:textColor="@color/text" android:textSize="15sp"
+                android:letterSpacing="0.22" android:textStyle="bold" />
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <ImageView android:id="@+id/btnSettings" android:layout_width="40dp"
+                android:layout_height="40dp" android:padding="9dp"
+                android:src="@drawable/ic_settings" android:tint="@color/text_dim" />
+        </LinearLayout>
+
+        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="0.9" />
+
+        <FrameLayout android:id="@+id/btnPower" android:layout_width="248dp"
+            android:layout_height="248dp" android:layout_gravity="center_horizontal">
+            <View android:id="@+id/ring" android:layout_width="248dp" android:layout_height="248dp"
+                android:background="@drawable/ring_off" />
+            <View android:id="@+id/core" android:layout_width="196dp" android:layout_height="196dp"
+                android:layout_gravity="center" android:background="@drawable/core_off" />
+            <ImageView android:id="@+id/iconPower" android:layout_width="66dp"
+                android:layout_height="66dp" android:layout_gravity="center"
+                android:src="@drawable/ic_power" android:tint="#6F8299" />
+        </FrameLayout>
+
+        <TextView android:id="@+id/tvStatus" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="26dp" android:text="@string/tap_to_connect"
+            android:textColor="@color/text" android:textSize="19sp" android:textStyle="bold" />
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="8dp"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="13dp" android:layout_height="13dp"
+                android:src="@drawable/ic_globe" android:tint="@color/text_dim" />
+            <TextView android:id="@+id/tvIp" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="6dp"
+                android:text="IP —" android:textColor="@color/text_dim" android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/btnLocation" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_pill"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="18dp" android:paddingEnd="12dp"
+            android:paddingVertical="11dp" android:clickable="true" android:focusable="true">
+            <TextView android:id="@+id/tvFlag" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="🌐" android:textSize="17sp" />
+            <TextView android:id="@+id/tvCountry" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                android:text="Fastest · Auto" android:textColor="@color/text"
+                android:textSize="14sp" android:textStyle="bold" />
+            <ImageView android:layout_width="17dp" android:layout_height="17dp"
+                android:layout_marginStart="4dp" android:src="@drawable/ic_chevron"
+                android:tint="@color/text_dim" />
+        </LinearLayout>
+
+        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+
+        <com.google.android.material.card.MaterialCardView
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/card" app:cardCornerRadius="22dp"
+            app:cardElevation="0dp" app:strokeColor="@color/stroke" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:paddingVertical="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/download" android:textColor="@color/text_dim"
+                        android:textSize="9sp" android:letterSpacing="0.14" />
+                    <TextView android:id="@+id/tvDown" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:text="0.0" android:textColor="@color/accent"
+                        android:textSize="17sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
+                </LinearLayout>
+                <View android:layout_width="1dp" android:layout_height="34dp"
+                    android:layout_gravity="center_vertical" android:background="@color/stroke" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/upload" android:textColor="@color/text_dim"
+                        android:textSize="9sp" android:letterSpacing="0.14" />
+                    <TextView android:id="@+id/tvUp" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:text="0.0" android:textColor="@color/text"
+                        android:textSize="17sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
+                </LinearLayout>
+                <View android:layout_width="1dp" android:layout_height="34dp"
+                    android:layout_gravity="center_vertical" android:background="@color/stroke" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/handshake" android:textColor="@color/text_dim"
+                        android:textSize="9sp" android:letterSpacing="0.14" />
+                    <TextView android:id="@+id/tvHandshake" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:text="—" android:textColor="@color/text"
+                        android:textSize="17sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="ago" android:textColor="@color/text_dim" android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView android:id="@+id/tvSession" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp" android:text="" android:textColor="@color/text_dim"
+            android:textSize="11sp" android:letterSpacing="0.06" />
+    </LinearLayout>
+</FrameLayout>

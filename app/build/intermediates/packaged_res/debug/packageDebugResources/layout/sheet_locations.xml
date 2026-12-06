@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet" android:orientation="vertical"
+    android:paddingHorizontal="18dp" android:paddingTop="18dp" android:paddingBottom="22dp">
+    <View android:layout_width="38dp" android:layout_height="4dp"
+        android:layout_gravity="center_horizontal" android:background="@drawable/bg_chip" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:text="Choose a location"
+        android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/subtitle" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:text="Lowest latency is selected automatically"
+        android:textColor="@color/text_dim" android:textSize="12sp" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp">
+        <LinearLayout android:id="@+id/list" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp" android:background="@drawable/bg_row"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingHorizontal="14dp" android:paddingVertical="13dp"
+    android:clickable="true" android:focusable="true">
+    <TextView android:id="@+id/flag" android:layout_width="34dp"
+        android:layout_height="wrap_content" android:text="🌐" android:textSize="21sp" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/name" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Country"
+            android:textColor="@color/text" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sub" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="city"
+            android:textColor="@color/text_dim" android:textSize="11sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/ping" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:background="@drawable/bg_chip"
+        android:paddingHorizontal="10dp" android:paddingVertical="5dp"
+        android:text="—" android:textColor="@color/accent" android:textSize="11sp"
+        android:textStyle="bold" />
+</LinearLayout>

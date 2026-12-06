@@ -1,0 +1,78 @@
+[
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_bg_app.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/bg_app.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ic_shield.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ic_shield.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_glow.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/glow.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/layout_sheet_locations.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/layout/sheet_locations.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_bg_chip.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/bg_chip.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_core_on.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/core_on.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_bg_sheet.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/bg_sheet.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_core_off.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/core_off.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ic_chevron.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ic_chevron.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_bg_pill.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/bg_pill.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/layout_sheet_settings.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/layout/sheet_settings.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ring_on.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ring_on.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ic_globe.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ic_globe.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/layout_activity_main.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ic_settings.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ic_power.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ic_power.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/layout_item_location.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/layout/item_location.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_bg_row.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/bg_row.xml"
+    },
+    {
+        "merged": "com.sasahussein.novavpn.app-release-4:/drawable_ring_off.xml.flat",
+        "source": "com.sasahussein.novavpn.app-main-5:/drawable/ring_off.xml"
+    }
+]

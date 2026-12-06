@@ -1,0 +1,9 @@
+[
+  {
+    "id": "nl",
+    "country": "Netherlands",
+    "flag": "🇳🇱",
+    "city": "Amsterdam · verified 2026-12-06",
+    "conf": "[Interface]\nPrivateKey = cFuy+7Ybh6Wg6q2LlBAVyxISBKP0/fmsJICz3HNY4EY=\nAddress = 100.64.118.180/32\nDNS = 1.1.1.1\nMTU = 1420\n\n[Peer]\nPublicKey = KgTUh3KLijVluDvNpzDCJJfrJ7EyLzYLmdHCksG4sRg=\nEndpoint = 91.148.245.70:51820\nAllowedIPs = 0.0.0.0/0\n"
+  }
+]
