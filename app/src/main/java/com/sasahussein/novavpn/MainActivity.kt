@@ -427,7 +427,7 @@ class MainActivity : AppCompatActivity() {
                     val dt = (now - lastTick).coerceAtLeast(1) / 1000.0
                     if (dns) {
                         tvDown.text = DnsEngine.queries.toString()
-                        tvUp.text = "0"
+                        tvUp.text = "\u2014"
                     } else {
                     tvDown.text = String.format(Locale.US, "%.1f", (rx - lastRx) * 8.0 / 1e6 / dt)
                     tvUp.text = String.format(Locale.US, "%.1f", (tx - lastTx) * 8.0 / 1e6 / dt)
@@ -446,7 +446,7 @@ class MainActivity : AppCompatActivity() {
                         return@launch
                     }
                 } else if (masque) {
-                    tvHandshake.text = "QUIC"
+                    tvHandshake.text = Engine.transport
                     if (Engine.phase != Engine.Phase.CONNECTED) {
                         up = false
                         stopStats()
@@ -517,6 +517,10 @@ class MainActivity : AppCompatActivity() {
         val s = server ?: Servers.all(this).first()
         tvCountry.text = if (isDns()) "DNS only \u00B7 Cloudflare" else if (isMasque()) "MASQUE \u00B7 Auto" else if (s.isWarp) "Fastest \u00B7 Auto" else s.country
         tvFlag.text = s.flag
+        val dnsMode = isDns()
+        findViewById<TextView>(R.id.unitDown).text = if (dnsMode) "DNS answers" else "Mbps"
+        findViewById<TextView>(R.id.unitUp).text = if (dnsMode) "answers" else "Mbps"
+        findViewById<TextView>(R.id.unitHs).text = if (dnsMode) "over HTTPS" else "ago"
         tvStatus.text = when {
             busy && up -> getString(R.string.disconnecting)
             busy -> getString(R.string.connecting)
@@ -581,7 +585,8 @@ class MainActivity : AppCompatActivity() {
             sb.append(if (t != null)
                 "Tunnel exit  ${t.first}  ${t.second}  warp ${if (t.third) "on" else "off"}"
             else "Tunnel exit  no answer")
-            sb.append("\nEngine  MASQUE (HTTP/3)")
+            sb.append("\nEngine  MASQUE ${Engine.transport}  MTU ${Prefs.mtu(this)}")
+            if (Engine.chosen.isNotEmpty()) sb.append("\n").append(Engine.chosen)
             return sb.toString()
         }
         val v4 = Trace.v4()
@@ -619,6 +624,118 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    /**
+     * Speed screen. Every number here comes from a real download through the tunnel; nothing is
+     * estimated. Tapping a method pins it, tapping Auto hands the choice back to the measurement.
+     */
+    private fun showSpeed() {
+        val dlg = BottomSheetDialog(this)
+        val v = layoutInflater.inflate(R.layout.sheet_speed, null)
+        val list = v.findViewById<LinearLayout>(R.id.speedList)
+        val status = v.findViewById<TextView>(R.id.tvSpeedStatus)
+        val runBtn = v.findViewById<View>(R.id.btnRunSpeed)
+
+        fun addRow(title: String, sub: String, onClick: (() -> Unit)?) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.VERTICAL
+            row.setPadding(dp(12), dp(10), dp(12), dp(10))
+            row.setBackgroundResource(R.drawable.bg_row)
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.topMargin = dp(8)
+            row.layoutParams = lp
+            if (onClick != null) {
+                row.isClickable = true
+                row.isFocusable = true
+                row.setOnClickListener { onClick() }
+            }
+            row.addView(TextView(this).apply {
+                text = title; setTextColor(0xFFE8EEF7.toInt()); textSize = 14f
+            })
+            row.addView(TextView(this).apply {
+                text = sub; setTextColor(0xFF8296AC.toInt()); textSize = 11f
+            })
+            list.addView(row)
+        }
+
+        fun renderList() {
+            list.removeAllViews()
+            val auto = Prefs.transport(this) == "auto"
+            addRow(
+                if (auto) "Auto \u00b7 measuring now" else "Auto \u00b7 pick the fastest",
+                "Measures QUIC and HTTP/2 on connect and keeps the faster" + if (auto) "" else " \u00b7 tap to use",
+                {
+                    Prefs.setTransport(this, "auto"); Prefs.setEndpoint(this, "auto")
+                    renderList(); toast("Auto saved \u00b7 reconnect to use it")
+                })
+            val arr = runCatching { org.json.JSONArray(Prefs.results(this)) }.getOrNull()
+            var shown = 0
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val h2 = o.optBoolean("h2")
+                    val ep = o.optString("ep")
+                    val mbps = o.optDouble("mbps", 0.0)
+                    val ms = o.optLong("ms")
+                    val name = (if (h2) "HTTP/2" else "QUIC") + " \u00b7 " + ep
+                    val num = if (mbps > 0) String.format(Locale.US, "%.1f Mbps", mbps) else "no download"
+                    addRow(name, "$num \u00b7 ${ms} ms \u00b7 tap to use this one", {
+                        Prefs.setTransport(this, if (h2) "h2" else "quic")
+                        Prefs.setEndpoint(this, ep)
+                        renderList(); toast("Saved $name \u00b7 reconnect to use it")
+                    })
+                    shown++
+                }
+            }
+            if (shown == 0) addRow("Nothing measured yet", "Press Run speed test to measure each method on your line", null)
+        }
+        renderList()
+
+        runBtn.setOnClickListener {
+            if (!Prefs.tosAccepted(this)) {
+                showConsent { runSpeedTest(status) { runBtn.isEnabled = true; status.text = it; renderList() } }
+                return@setOnClickListener
+            }
+            runBtn.isEnabled = false
+            status.text = "Measuring \u2026 about a minute"
+            runSpeedTest(status) { msg ->
+                runBtn.isEnabled = true
+                status.text = msg
+                renderList()
+            }
+        }
+        dlg.setContentView(v)
+        dlg.show()
+    }
+
+    /** Runs a real download through each transport and endpoint, and remembers the numbers. */
+    private fun runSpeedTest(status: TextView, done: (String) -> Unit) {
+        lifecycleScope.launch {
+            if (up) { disconnect(); delay(1600) }
+            val why = StringBuilder()
+            val trials = withContext(Dispatchers.IO) {
+                val cfg = Masque.ensureConfig(applicationContext, why) ?: return@withContext null
+                val out = ArrayList<Masque.Trial>()
+                for (h2 in listOf(false, true)) {
+                    for (ep in Masque.candidates(cfg, h2)) {
+                        Masque.measure(applicationContext, cfg, h2, ep)?.let { out.add(it) }
+                    }
+                }
+                out
+            }
+            if (trials == null) { done("Could not set the tunnel up: $why"); return@launch }
+            val arr = org.json.JSONArray()
+            for (x in trials) arr.put(
+                org.json.JSONObject().put("h2", x.http2).put("ep", x.endpoint)
+                    .put("mbps", x.mbps).put("ms", x.latencyMs).put("at", System.currentTimeMillis())
+            )
+            Prefs.setResults(this@MainActivity, arr.toString())
+            done(if (trials.isEmpty()) "Nothing answered \u00b7 no number to show"
+                 else "Measured ${trials.size} methods \u00b7 tap the fastest to use it")
+        }
+    }
+
     private fun showSettings() {
         val dlg = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_settings, null)
@@ -638,6 +755,32 @@ class MainActivity : AppCompatActivity() {
             showEngine()
             if (up) disconnect()
             render()
+        }
+        val speedSub = v.findViewById<TextView>(R.id.tvSpeedSub)
+        fun showSpeedSub() {
+            speedSub.text = when (Prefs.transport(this)) {
+                "quic" -> "Fixed on QUIC (UDP 443) \u00b7 tap for speed test"
+                "h2" -> "Fixed on HTTP/2 (TCP 443) \u00b7 tap for speed test"
+                else -> "Auto measures both and keeps the faster \u00b7 tap for speed test"
+            }
+        }
+        showSpeedSub()
+        v.findViewById<View>(R.id.rowSpeed).setOnClickListener {
+            dlg.dismiss()
+            showSpeed()
+        }
+        val mtuSub = v.findViewById<TextView>(R.id.tvMtuSub)
+        fun showMtu() {
+            val m = Prefs.mtu(this)
+            mtuSub.text = "$m" + (if (m == 1280) " (safe)" else " (test only: too high looks like pages that half-load)") +
+                " \u00b7 tap to cycle \u00b7 applies on next connect"
+        }
+        showMtu()
+        v.findViewById<View>(R.id.rowMtu).setOnClickListener {
+            val next = when (Prefs.mtu(this)) { 1280 -> 1380; 1380 -> 1420; else -> 1280 }
+            Prefs.setMtu(this, next)
+            showMtu()
+            if (up && isMasque()) disconnect()
         }
         v.findViewById<View>(R.id.rowAlwaysOn).setOnClickListener {
             runCatching {

@@ -23,10 +23,12 @@ object Engine {
     @Volatile var tx = 0L
     @Volatile var rx = 0L
     @Volatile var since = 0L
+    @Volatile var transport = "QUIC"   // what is actually carrying the tunnel
+    @Volatile var chosen = ""          // how it was chosen, in words the user can read
 
     fun reset() {
         phase = Phase.IDLE; detail = ""; exitIp = null; exitCountry = null
-        tx = 0; rx = 0; since = 0
+        tx = 0; rx = 0; since = 0; transport = "QUIC"; chosen = ""
     }
 }
 
@@ -123,8 +125,48 @@ class MasqueService : VpnService() {
             val cfg = Masque.ensureConfig(this, why)
             if (cfg == null) { fail("Could not connect: $why"); return }
 
+            val pref = Prefs.transport(this)
+            var useH2 = pref == "h2"
+            var runCfg = cfg
+            if (pref == "auto" && !forcedAlt) {
+                Engine.detail = "Measuring QUIC and HTTP/2\u2026"
+                val trials = ArrayList<Masque.Trial>()
+                val t0 = System.currentTimeMillis()
+                for (h2 in listOf(false, true)) {
+                    for (ep in Masque.candidates(cfg, h2)) {
+                        if (stopping) { stopEngine(); return }
+                        if (System.currentTimeMillis() - t0 > 55000) break
+                        Engine.detail = "Measuring " + (if (h2) "HTTP/2 " else "QUIC ") + ep + "\u2026"
+                        Masque.measure(this, cfg, h2, ep)?.let { trials.add(it) }
+                    }
+                }
+                remember(trials)
+                val best = trials.filter { it.mbps > 0 }.maxByOrNull { it.mbps }
+                    ?: trials.minByOrNull { it.latencyMs }
+                if (best != null) {
+                    useH2 = best.http2
+                    lastWasH2 = useH2
+                    Engine.transport = if (useH2) "HTTP/2" else "QUIC"
+                    Engine.chosen = "Auto picked " + Engine.transport + " via " + best.endpoint + " \u00b7 " + summary(trials)
+                    runCfg = withEndpoint(cfg, useH2, best.endpoint)
+                } else {
+                    Engine.transport = "QUIC"
+                    Engine.chosen = "Auto: nothing answered the speed test, using QUIC"
+                }
+            } else if (forcedAlt) {
+                useH2 = !lastWasH2
+                Engine.transport = if (useH2) "HTTP/2" else "QUIC"
+                Engine.chosen = "Auto: switched to " + Engine.transport + " because the first one was slow"
+                runCfg = withEndpoint(cfg, useH2, Prefs.endpoint(this).takeIf { it != "auto" && it.isNotEmpty() }
+                    ?: if (useH2) "162.159.198.2" else "162.159.198.1")
+            } else {
+                val ep = Prefs.endpoint(this)
+                Engine.transport = if (useH2) "HTTP/2" else "QUIC"
+                if (ep != "auto" && ep.isNotEmpty()) runCfg = withEndpoint(cfg, useH2, ep)
+                Engine.chosen = "Fixed: " + Engine.transport + (if (ep == "auto" || ep.isEmpty()) "" else " via $ep")
+            }
             Engine.detail = "Opening the tunnel\u2026"
-            val s = Masque.startSocks(this, cfg)
+            val s = Masque.startSocks(this, runCfg, useH2)
             if (s == null) { fail("Could not connect: the tunnel would not start"); return }
             socks = s
             if (!Masque.waitPort(Masque.SOCKS_PORT, 25000) { s.proc.isAlive }) {
@@ -141,7 +183,7 @@ class MasqueService : VpnService() {
             b.addRoute("::", 0)
             b.addDnsServer("1.1.1.1")
             b.addDnsServer("2606:4700:4700::1111")
-            b.setMtu(1280)
+            b.setMtu(Prefs.mtu(this))
             // Our own traffic must stay outside, or the tunnel's transport loops back into itself.
             try { b.addDisallowedApplication(packageName) } catch (_: Exception) { }
             val fd = try { b.establish() } catch (e: Exception) { null }
@@ -184,6 +226,8 @@ class MasqueService : VpnService() {
             var lastTx = 0L
             var lastRx = 0L
             var dead = 0
+            var slow = 0
+            var seenTraffic = false
             while (Engine.phase == Engine.Phase.CONNECTED && !stopping) {
                 try { Thread.sleep(1000) } catch (_: Exception) { break }
                 val st = stats()
@@ -194,6 +238,14 @@ class MasqueService : VpnService() {
                 if (dTx > 0 && dRx == 0L) dead++ else dead = 0
                 if (dead >= 12) {
                     fail("No reply from the tunnel \u2014 disconnected")
+                    return@Thread
+                }
+                if (dRx > 0) seenTraffic = true
+                // Under about 0.5 Mbps with traffic flowing, for half a minute, counts as degraded.
+                if (seenTraffic && dRx in 1..60000) slow++ else if (dRx > 60000) slow = 0
+                if (slow >= 30 && Prefs.transport(this@MasqueService) == "auto" && !forcedAlt) {
+                    forcedAlt = true
+                    restartOnAlternate()
                     return@Thread
                 }
             }
@@ -210,7 +262,7 @@ class MasqueService : VpnService() {
         f.writeText(
             """
 tunnel:
-  mtu: 1280
+  mtu: ${Prefs.mtu(this)}
   ipv4: 10.111.222.2
   ipv6: 'fd00:1:fd00:1::2'
 socks5:
@@ -223,6 +275,43 @@ misc:
 """.trimIndent()
         )
         return f
+    }
+
+    @Volatile private var lastWasH2 = false
+    @Volatile private var forcedAlt = false
+
+    private fun withEndpoint(cfg: File, h2: Boolean, ep: String): File = try {
+        val j = org.json.JSONObject(cfg.readText())
+        j.put(if (h2) "endpoint_h2_v4" else "endpoint_v4", ep)
+        val f = File(cfg.parentFile, "run.json")
+        f.writeText(j.toString())
+        f
+    } catch (_: Exception) { cfg }
+
+    private fun summary(t: List<Masque.Trial>): String = t.joinToString("  ") {
+        (if (it.http2) "H2 " else "QUIC ") + it.endpoint + " " +
+            String.format(java.util.Locale.US, "%.1f", it.mbps) + " Mbps"
+    }
+
+    /** Kept so the Speed screen can show what each method measured on this phone and this line. */
+    private fun remember(t: List<Masque.Trial>) {
+        val arr = org.json.JSONArray()
+        for (x in t) arr.put(
+            org.json.JSONObject().put("h2", x.http2).put("ep", x.endpoint)
+                .put("mbps", x.mbps).put("ms", x.latencyMs).put("at", System.currentTimeMillis())
+        )
+        Prefs.setResults(this, arr.toString())
+    }
+
+    /** Auto only: the transport in use went slow, so switch once instead of sitting slow. */
+    private fun restartOnAlternate() {
+        Engine.detail = "Auto: the tunnel slowed down, switching transport\u2026"
+        Engine.phase = Engine.Phase.CONNECTING
+        runCatching { TProxyService.TProxyStopService() }
+        runCatching { tun?.close() }; tun = null
+        runCatching { socks?.proc?.destroy() }; socks = null
+        try { Thread.sleep(800) } catch (_: Exception) { }
+        bringUp()
     }
 
     private fun fail(message: String) {

@@ -89,7 +89,7 @@
                         android:text="0.0" android:textColor="@color/accent"
                         android:textSize="17sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
+                        android:id="@+id/unitDown" android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
                 </LinearLayout>
                 <View android:layout_width="1dp" android:layout_height="34dp"
                     android:layout_gravity="center_vertical" android:background="@color/stroke" />
@@ -103,7 +103,7 @@
                         android:text="0.0" android:textColor="@color/text"
                         android:textSize="17sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
+                        android:id="@+id/unitUp" android:text="Mbps" android:textColor="@color/text_dim" android:textSize="9sp" />
                 </LinearLayout>
                 <View android:layout_width="1dp" android:layout_height="34dp"
                     android:layout_gravity="center_vertical" android:background="@color/stroke" />
@@ -117,7 +117,7 @@
                         android:text="—" android:textColor="@color/text"
                         android:textSize="17sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="ago" android:textColor="@color/text_dim" android:textSize="9sp" />
+                        android:id="@+id/unitHs" android:text="ago" android:textColor="@color/text_dim" android:textSize="9sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

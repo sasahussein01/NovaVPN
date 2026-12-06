@@ -57,6 +57,18 @@ object Prefs {
     fun setTos(c: Context) = p(c).edit().putBoolean("warp_tos", true).apply()
     fun clearTos(c: Context) = p(c).edit().remove("warp_tos").apply()
     fun engine(c: Context): String = p(c).getString("engine", "dns") ?: "dns"
+    /** MASQUE transport: "auto" (measured), "quic" or "h2". */
+    fun transport(c: Context): String = p(c).getString("transport", "auto") ?: "auto"
+    fun setTransport(c: Context, v: String) = p(c).edit().putString("transport", v).apply()
+    /** Pinned Cloudflare endpoint, or "auto". */
+    fun endpoint(c: Context): String = p(c).getString("endpoint", "auto") ?: "auto"
+    fun setEndpoint(c: Context, v: String) = p(c).edit().putString("endpoint", v).apply()
+    /** Tunnel MTU. 1280 is the safe default. */
+    fun mtu(c: Context): Int = p(c).getInt("mtu", 1280)
+    fun setMtu(c: Context, v: Int) = p(c).edit().putInt("mtu", v).apply()
+    /** Last measured results, as JSON: [{h2, ep, mbps, ms, at}]. */
+    fun results(c: Context): String = p(c).getString("results", "") ?: ""
+    fun setResults(c: Context, v: String) = p(c).edit().putString("results", v).apply()
     fun setEngine(c: Context, v: String) = p(c).edit().putString("engine", v).apply()
     fun selected(c: Context): String? = p(c).getString("selected", null)
     fun setSelected(c: Context, v: String) = p(c).edit().putString("selected", v).apply()

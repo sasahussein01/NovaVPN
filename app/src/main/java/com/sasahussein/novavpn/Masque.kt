@@ -154,6 +154,104 @@ object Masque {
         } catch (_: Exception) { null }
     }
 
+    class Trial(val http2: Boolean, val endpoint: String, val latencyMs: Long, val mbps: Double)
+
+    /** Cloudflare WARP endpoints we know about, ours first. Public addresses, no account needed. */
+    fun candidates(cfg: File, http2: Boolean): List<String> {
+        val key = if (http2) "endpoint_h2_v4" else "endpoint_v4"
+        val own = try { org.json.JSONObject(cfg.readText()).optString(key, "") } catch (_: Exception) { "" }
+        val def = if (http2) "162.159.198.2" else "162.159.198.1"
+        val alts = if (http2) listOf("162.159.192.2") else listOf("162.159.192.1", "162.159.193.1")
+        return (listOf(if (own.isEmpty()) def else own) + alts).distinct()
+    }
+
+    /**
+     * One download through the SOCKS5 proxy, which is the tunnel. Returns bytes and milliseconds,
+     * or null when the request did not work. Used for every speed number this app shows.
+     */
+    private fun httpsDownload(host: String, port: Int, path: String, maxBytes: Long): Pair<Long, Long>? {
+        return try {
+            val s = Socket()
+            s.connect(InetSocketAddress(HOST, SOCKS_PORT), 8000)
+            s.soTimeout = 25000
+            val out: OutputStream = s.getOutputStream()
+            val inp: InputStream = s.getInputStream()
+            out.write(byteArrayOf(0x05, 0x01, 0x00)); out.flush()
+            val greet = ByteArray(2); readFully(inp, greet)
+            if (greet[0].toInt() != 0x05 || greet[1].toInt() != 0x00) { s.close(); return null }
+            val ip = java.net.InetAddress.getByName(host).address
+            val req = ByteArray(4 + ip.size + 2)
+            req[0] = 0x05; req[1] = 0x01; req[2] = 0x00
+            req[3] = if (ip.size == 4) 0x01 else 0x04
+            System.arraycopy(ip, 0, req, 4, ip.size)
+            req[4 + ip.size] = ((port shr 8) and 0xFF).toByte()
+            req[5 + ip.size] = (port and 0xFF).toByte()
+            out.write(req); out.flush()
+            val rep = ByteArray(4); readFully(inp, rep)
+            if (rep[1].toInt() != 0x00) { s.close(); return null }
+            val skip = when (rep[3].toInt()) {
+                0x01 -> 6
+                0x04 -> 18
+                0x03 -> { val l = ByteArray(1); readFully(inp, l); (l[0].toInt() and 0xFF) + 2 }
+                else -> { s.close(); return null }
+            }
+            readFully(inp, ByteArray(skip))
+            val factory = SSLSocketFactory.getDefault() as SSLSocketFactory
+            val ssl = factory.createSocket(s, host, port, true) as SSLSocket
+            ssl.soTimeout = 25000
+            ssl.startHandshake()
+            ssl.outputStream.write(("GET $path HTTP/1.1\r\nHost: $host\r\nUser-Agent: NovaVPN\r\n" +
+                "Accept: */*\r\nConnection: close\r\n\r\n").toByteArray())
+            ssl.outputStream.flush()
+            val buf = ByteArray(32768)
+            var total = 0L
+            val t0 = System.currentTimeMillis()
+            while (total < maxBytes) {
+                val n = ssl.inputStream.read(buf)
+                if (n <= 0) break
+                total += n
+            }
+            val ms = (System.currentTimeMillis() - t0).coerceAtLeast(1)
+            runCatching { ssl.close() }
+            total to ms
+        } catch (_: Exception) { null }
+    }
+
+    /** A real download through the live tunnel, in Mbps. Null when it did not go through. */
+    fun speedViaProxy(bytes: Long = 3_000_000): Double? {
+        val r = httpsDownload("speed.cloudflare.com", 443, "/__down?bytes=$bytes", bytes + 400_000) ?: return null
+        if (r.first < 100_000) return null
+        return r.first * 8.0 / 1e6 / (r.second / 1000.0)
+    }
+
+    /**
+     * Starts usque on one transport and one endpoint, times a trace request and a small download
+     * through it, then stops it. The live tunnel must be down: usque owns the SOCKS port.
+     */
+    fun measure(ctx: Context, cfg: File, http2: Boolean, endpoint: String): Trial? {
+        val key = if (http2) "endpoint_h2_v4" else "endpoint_v4"
+        val trial = File(cfg.parentFile, "trial.json")
+        try {
+            val j = org.json.JSONObject(cfg.readText())
+            j.put(key, endpoint)
+            trial.writeText(j.toString())
+        } catch (_: Exception) { return null }
+        val s = startSocks(ctx, trial, http2) ?: return null
+        try {
+            if (!waitPort(SOCKS_PORT, 12000) { s.proc.isAlive }) return null
+            val t0 = System.currentTimeMillis()
+            val t = traceViaProxy() ?: return null
+            if (!t.third) return null
+            val lat = System.currentTimeMillis() - t0
+            val mbps = speedViaProxy(1_500_000) ?: 0.0
+            return Trial(http2, endpoint, lat, mbps)
+        } finally {
+            runCatching { s.proc.destroy() }
+            runCatching { s.proc.waitFor() }
+            Thread.sleep(500)
+        }
+    }
+
     private fun probe(ctx: Context, http2: Boolean, cfg: File, log: MutableList<String>): String? {
         val s = startSocks(ctx, cfg, http2)
         if (s == null) { log.add("  could not start usque"); return null }
