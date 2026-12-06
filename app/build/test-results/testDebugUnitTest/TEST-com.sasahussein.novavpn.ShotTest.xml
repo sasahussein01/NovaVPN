@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sasahussein.novavpn.ShotTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T13:08:49" hostname="modal" time="10.922">
+  <properties/>
+  <testcase name="locationSheet" classname="com.sasahussein.novavpn.ShotTest" time="9.244"/>
+  <testcase name="mainConnected" classname="com.sasahussein.novavpn.ShotTest" time="1.165"/>
+  <testcase name="mainDisconnected" classname="com.sasahussein.novavpn.ShotTest" time="0.512"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
