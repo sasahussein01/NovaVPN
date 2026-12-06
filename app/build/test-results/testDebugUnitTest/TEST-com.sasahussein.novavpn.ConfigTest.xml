@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sasahussein.novavpn.ConfigTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T13:11:49" hostname="modal" time="0.137">
+  <properties/>
+  <testcase name="netherlandsConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.088"/>
+  <testcase name="warpConfigIsValidForTheTunnelLibrary" classname="com.sasahussein.novavpn.ConfigTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
