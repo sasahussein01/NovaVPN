@@ -91,7 +91,7 @@ class ShotTest {
     fun settingsSheet() {
         val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_NovaVPN)
         val sheet: View = LayoutInflater.from(ctx).inflate(R.layout.sheet_settings, null)
-        sheet.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN 1.1.0-test2 \u00B7 WireGuard"
+        sheet.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN 1.2.0 \u00B7 WireGuard + MASQUE"
         val chk = sheet.findViewById<TextView>(R.id.tvCheck)
         chk.visibility = View.VISIBLE
         chk.text = "IPv4 exit  104.28.233.155  US  warp on\n" +

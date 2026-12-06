@@ -5,27 +5,27 @@ import android.os.Build
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.Locale
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.Locale
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
 /**
- * Experimental MASQUE probe.
+ * MASQUE engine plumbing.
  *
  * Cloudflare's own 1.1.1.1 app stopped using WireGuard as its default transport in December 2024
- * and moved to MASQUE (HTTP/3 over QUIC on UDP 443, with an HTTP/2 over TCP 443 fallback). On a
- * line that filters WireGuard, that is the difference between working and not.
+ * and moved to MASQUE: HTTP/3 over QUIC on UDP 443, with an HTTP/2 over TCP 443 fallback. On a
+ * line that filters WireGuard by its handshake, that is the difference between working and not.
  *
- * This bundles usque (MIT, https://github.com/Diniboy1123/usque), an open reimplementation of
- * WARP's MASQUE mode, and asks it one question: can this phone reach Cloudflare over MASQUE, over
- * QUIC and over HTTP/2. It never touches the VpnService, so it cannot affect the phone's traffic.
+ * usque (MIT, https://github.com/Diniboy1123/usque) is an open reimplementation of WARP's MASQUE
+ * mode. It runs as a child process in SOCKS5 mode; hev-socks5-tunnel turns the tun into SOCKS5
+ * connections to it.
  */
 object Masque {
 
     const val BIN = "libusque.so"
-    private const val SOCKS_PORT = 1080
+    const val SOCKS_PORT = 1080
     private const val HOST = "127.0.0.1"
 
     class Result(val lines: List<String>, val ok: Boolean)
@@ -37,11 +37,13 @@ object Masque {
         return abis.any { it == "arm64-v8a" }
     }
 
-    private fun workDir(ctx: Context): File {
+    fun workDir(ctx: Context): File {
         val d = File(ctx.filesDir, "usque")
         if (!d.exists()) d.mkdirs()
         return d
     }
+
+    fun configFile(ctx: Context): File = File(workDir(ctx), "config.json")
 
     private fun pb(ctx: Context, vararg args: String): ProcessBuilder {
         val bin = binary(ctx)
@@ -53,10 +55,26 @@ object Masque {
         return b
     }
 
+    private fun drain(s: InputStream, into: StringBuilder): Thread {
+        val t = Thread {
+            try {
+                s.bufferedReader().use { r ->
+                    r.forEachLine { if (into.length < 20000) into.append(it).append('\n') }
+                }
+            } catch (_: Exception) { }
+        }
+        t.isDaemon = true
+        t.start()
+        return t
+    }
+
+    private fun tail(s: String, lines: Int = 3): String =
+        s.trim().lines().filter { it.isNotBlank() }.takeLast(lines).joinToString(" | ").take(240)
+
     /** Runs a one-shot subcommand and returns exit code plus the last of its output. */
     private fun runOnce(ctx: Context, timeoutMs: Long, vararg args: String): Triple<Int, String, String> {
         val p = pb(ctx, *args).start()
-        // usque asks for a terminal on some commands; with a closed stdin it fails fast instead of hanging.
+        // usque asks for a terminal on some commands; a closed stdin makes it fail fast, not hang.
         try { p.outputStream.close() } catch (_: Exception) { }
         val out = StringBuilder()
         val err = StringBuilder()
@@ -76,71 +94,40 @@ object Masque {
         return Triple(if (done) p.exitValue() else -1, out.toString(), err.toString())
     }
 
-    private fun drain(s: InputStream, into: StringBuilder): Thread {
-        val t = Thread {
-            try {
-                s.bufferedReader().use { r ->
-                    r.forEachLine { if (into.length < 20000) into.append(it).append('\n') }
-                }
-            } catch (_: Exception) { }
+    /** Registers a WARP device once. Returns the config file, or null with the reason in [why]. */
+    fun ensureConfig(ctx: Context, why: StringBuilder): File? {
+        val cfg = configFile(ctx)
+        if (cfg.exists()) return cfg
+        if (!supportedAbi()) { why.append("this phone is 32-bit"); return null }
+        if (!binary(ctx).exists()) { why.append("the tunnel binary is missing from the install"); return null }
+        // -a accepts Cloudflare's terms: without it usque waits on a terminal prompt and never returns.
+        val r = runOnce(ctx, 45000, "register", "-a", "-n", "NovaVPN", "-c", cfg.absolutePath)
+        if (r.first != 0 || !cfg.exists()) {
+            why.append("registration failed (exit ").append(r.first).append(") ")
+                .append(tail(r.second + r.third, 2).ifEmpty { "no output from the tunnel" })
+            return null
         }
-        t.isDaemon = true
-        t.start()
-        return t
+        return cfg
     }
 
-    private fun tail(s: String, lines: Int = 3): String =
-        s.trim().lines().filter { it.isNotBlank() }.takeLast(lines).joinToString(" | ").take(240)
+    class Socks(val proc: Process, val log: StringBuilder)
 
-    /**
-     * Starts the SOCKS5 proxy and asks for one HTTPS page through it. Returns the exit address
-     * Cloudflare reports, which is the only honest proof that traffic left through the tunnel.
-     */
-    private fun probe(ctx: Context, http2: Boolean, cfg: File, log: MutableList<String>): String? {
+    fun startSocks(ctx: Context, cfg: File, http2: Boolean = false): Socks? {
         val args = ArrayList<String>()
         args.add("socks")
         args.add("-c"); args.add(cfg.absolutePath)
         args.add("-b"); args.add(HOST)
         args.add("-p"); args.add(SOCKS_PORT.toString())
         if (http2) args.add("--http2")
-
-        val p = try { pb(ctx, *args.toList().toTypedArray()).start() } catch (e: Exception) {
-            log.add("  could not start usque: ${e.message}")
-            return null
-        }
+        val p = try { pb(ctx, *args.toTypedArray()).start() } catch (e: Exception) { return null }
         try { p.outputStream.close() } catch (_: Exception) { }
-        val err = StringBuilder()
-        val out = StringBuilder()
-        drain(p.errorStream, err)
-        drain(p.inputStream, out)
-        try {
-            if (!waitForPort(SOCKS_PORT, 25000)) {
-                log.add("  proxy did not open on $HOST:$SOCKS_PORT")
-                val e = tail(err.toString())
-                if (e.isNotEmpty()) log.add("  usque said: $e")
-                return null
-            }
-            return try {
-                val body = httpsViaSocks(HOST, SOCKS_PORT, "1.1.1.1", 443, "/cdn-cgi/trace")
-                val ip = body.lineSequence().firstOrNull { it.startsWith("ip=") }?.removePrefix("ip=")?.trim()
-                val loc = body.lineSequence().firstOrNull { it.startsWith("loc=") }?.removePrefix("loc=")?.trim()
-                val warp = body.lineSequence().firstOrNull { it.startsWith("warp=") }?.removePrefix("warp=")?.trim()
-                if (ip == null) {
-                    log.add("  proxy answered but no exit address came back")
-                    null
-                } else "$ip  ${loc ?: "?"}  warp ${warp ?: "?"}"
-            } catch (e: Exception) {
-                log.add("  request through the proxy failed: ${e.message ?: e.javaClass.simpleName}")
-                val e2 = tail(err.toString())
-                if (e2.isNotEmpty()) log.add("  usque said: $e2")
-                null
-            }
-        } finally {
-            p.destroy()
-        }
+        val log = StringBuilder()
+        drain(p.inputStream, log)
+        drain(p.errorStream, log)
+        return Socks(p, log)
     }
 
-    private fun waitForPort(port: Int, budgetMs: Long): Boolean {
+    fun waitPort(port: Int, budgetMs: Long, alive: () -> Boolean = { true }): Boolean {
         val end = System.currentTimeMillis() + budgetMs
         while (System.currentTimeMillis() < end) {
             try {
@@ -149,24 +136,53 @@ object Masque {
             } catch (_: Exception) {
                 Thread.sleep(300)
             }
+            if (!alive()) return false
         }
         return false
     }
 
+    /** One request through the SOCKS5 proxy, which is the tunnel itself. */
+    fun traceViaProxy(port: Int = SOCKS_PORT): Triple<String, String, Boolean>? {
+        return try {
+            val body = httpsViaSocks(HOST, port, "1.1.1.1", 443, "/cdn-cgi/trace")
+            fun field(k: String) = body.lineSequence().firstOrNull { it.startsWith("$k=") }?.removePrefix("$k=")?.trim()
+            val ip = field("ip") ?: return null
+            Triple(ip, field("loc") ?: "?", field("warp") == "on")
+        } catch (_: Exception) { null }
+    }
+
+    private fun probe(ctx: Context, http2: Boolean, cfg: File, log: MutableList<String>): String? {
+        val s = startSocks(ctx, cfg, http2)
+        if (s == null) { log.add("  could not start usque"); return null }
+        try {
+            if (!waitPort(SOCKS_PORT, 25000, { s.proc.isAlive })) {
+                log.add("  proxy did not open on $HOST:$SOCKS_PORT")
+                val e = tail(s.log.toString())
+                if (e.isNotEmpty()) log.add("  usque said: $e")
+                return null
+            }
+            val t = traceViaProxy()
+            if (t == null) {
+                log.add("  proxy answered but the request through it failed")
+                val e = tail(s.log.toString())
+                if (e.isNotEmpty()) log.add("  usque said: $e")
+                return null
+            }
+            return "${t.first}  ${t.second}  warp ${if (t.third) "on" else "off"}"
+        } finally {
+            s.proc.destroy()
+        }
+    }
+
+    /** The Settings test row: does MASQUE reach Cloudflare from this phone, over both transports. */
     fun run(ctx: Context, lines: MutableList<String> = ArrayList()): Result {
         var ok = false
         try {
             lines.add("Phone ABI  ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-            val bin = binary(ctx)
             if (!supportedAbi()) {
-                lines.add("This phone is 32-bit. The MASQUE test needs a 64-bit ARM phone, so it cannot run here.")
+                lines.add("This phone is 32-bit. The MASQUE tunnel needs a 64-bit ARM phone, so it cannot run here.")
                 return Result(lines, false)
             }
-            if (!bin.exists()) {
-                lines.add("usque binary missing from the install (${bin.absolutePath}).")
-                return Result(lines, false)
-            }
-
             val v = runOnce(ctx, 8000, "version")
             val verText = (v.second + v.third).trim()
             if (v.first != 0 || verText.isEmpty()) {
@@ -175,23 +191,15 @@ object Masque {
             }
             lines.add("usque  ${verText.lines().first().take(60)}  (binary executed)")
 
-            val cfg = File(workDir(ctx), "config.json")
-            if (!cfg.exists()) {
-                lines.add("registering a WARP device (up to 45 s)\u2026")
-                val t0 = System.currentTimeMillis()
-                // -a accepts Cloudflare's terms: without it usque waits on a terminal prompt and never returns.
-                val r = runOnce(ctx, 45000, "register", "-a", "-n", "NovaVPN", "-c", cfg.absolutePath)
-                val secs = (System.currentTimeMillis() - t0) / 1000.0
-                if (r.first != 0 || !cfg.exists()) {
-                    lines.add(String.format(Locale.US, "registration failed after %.1f s, exit %d", secs, r.first))
-                    val msg = tail(r.second + r.third, 3)
-                    lines.add("  usque said: " + msg.ifEmpty { "nothing" })
-                    return Result(lines, false)
-                }
-                lines.add(String.format(Locale.US, "WARP device  registered in %.1f s", secs))
-            } else {
-                lines.add("WARP device  already registered")
+            val why = StringBuilder()
+            val t0 = System.currentTimeMillis()
+            val cfg = ensureConfig(ctx, why)
+            if (cfg == null) {
+                lines.add("WARP device  not registered: $why")
+                return Result(lines, false)
             }
+            lines.add(String.format(Locale.US, "WARP device  registered in %.1f s",
+                (System.currentTimeMillis() - t0) / 1000.0))
 
             lines.add("QUIC (UDP 443):")
             val quic = probe(ctx, false, cfg, lines)
@@ -205,10 +213,10 @@ object Masque {
         } catch (e: Exception) {
             lines.add("test failed: ${e.message ?: e.javaClass.simpleName}")
         } finally {
-            if (lines.isEmpty() || !(lines.last().startsWith("MASQUE ") || lines.last().startsWith("test failed") ||
-                        lines.last().startsWith("This phone") || lines.last().startsWith("usque binary"))) {
-                lines.add(if (ok) "MASQUE reaches Cloudflare from this phone." else "The test stopped without reaching Cloudflare.")
-            }
+            val last = lines.lastOrNull() ?: ""
+            val closed = last.startsWith("MASQUE ") || last.startsWith("test failed") ||
+                last.startsWith("This phone") || last.startsWith("usque binary") || last.startsWith("WARP device")
+            if (!closed) lines.add(if (ok) "MASQUE reaches Cloudflare from this phone." else "The test stopped without reaching Cloudflare.")
         }
         return Result(lines, ok)
     }
@@ -261,7 +269,7 @@ object Masque {
         val ssl = factory.createSocket(s, host, port, true) as SSLSocket
         ssl.soTimeout = 20000
         ssl.startHandshake()
-        val reqText = "GET $path HTTP/1.1\r\nHost: $host\r\nUser-Agent: NovaVPN-test\r\nAccept: */*\r\nConnection: close\r\n\r\n"
+        val reqText = "GET $path HTTP/1.1\r\nHost: $host\r\nUser-Agent: NovaVPN\r\nAccept: */*\r\nConnection: close\r\n\r\n"
         ssl.outputStream.write(reqText.toByteArray())
         ssl.outputStream.flush()
         val body = ssl.inputStream.bufferedReader().readText()

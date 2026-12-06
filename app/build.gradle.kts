@@ -11,8 +11,8 @@ android {
         applicationId = "com.sasahussein.novavpn"
         minSdk = 24
         targetSdk = 33
-        versionCode = 5
-        versionName = "1.1.0-test2"
+        versionCode = 6
+        versionName = "1.2.0"
         resourceConfigurations += listOf("en", "ar")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -58,6 +58,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.wireguard.android:tunnel:1.0.20230706")
+    implementation(files("libs/hev-socks5-tunnel.aar"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
 }

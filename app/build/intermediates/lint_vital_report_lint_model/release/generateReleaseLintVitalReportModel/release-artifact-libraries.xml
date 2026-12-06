@@ -1,5 +1,18 @@
 <libraries>
   <library
+      name="__local_aars__:/downloads/novavpn/app/libs/hev-socks5-tunnel.aar:unspecified@jar"
+      jars="/home/sandbox/.gradle/caches/transforms-4/b591ab5627c493da956bdca9a4871bde/transformed/hev-socks5-tunnel/jars/classes.jar"
+      resolved="__local_aars__:/downloads/novavpn/app/libs/hev-socks5-tunnel.aar:unspecified"
+      folder="/home/sandbox/.gradle/caches/transforms-4/b591ab5627c493da956bdca9a4871bde/transformed/hev-socks5-tunnel"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
       name="com.google.android.material:material:1.12.0@aar"
       jars="/home/sandbox/.gradle/caches/transforms-4/30dbe09adc47a6fa3161e128d9fbb6b2/transformed/material-1.12.0/jars/classes.jar"
       resolved="com.google.android.material:material:1.12.0"

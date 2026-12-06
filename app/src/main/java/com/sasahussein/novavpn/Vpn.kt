@@ -53,6 +53,8 @@ object Prefs {
     fun setWarpEndpoints(c: Context, v: String) = p(c).edit().putString("warp_eps", v).apply()
     fun servers(c: Context): String? = p(c).getString("servers_json", null)
     fun setServers(c: Context, v: String) = p(c).edit().putString("servers_json", v).apply()
+    fun engine(c: Context): String = p(c).getString("engine", "masque") ?: "masque"
+    fun setEngine(c: Context, v: String) = p(c).edit().putString("engine", v).apply()
     fun selected(c: Context): String? = p(c).getString("selected", null)
     fun setSelected(c: Context, v: String) = p(c).edit().putString("selected", v).apply()
 }

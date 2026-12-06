@@ -1,25 +1,26 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.sasahussein.novavpn"
-4    android:versionCode="5"
-5    android:versionName="1.1.0-test2" >
+4    android:versionCode="6"
+5    android:versionName="1.2.0" >
 6
 7    <uses-sdk
+7-->/downloads/novavpn/app/src/main/AndroidManifest.xml:8:5-59
 8        android:minSdkVersion="24"
 9        android:targetSdkVersion="33" />
 10
 11    <uses-permission android:name="android.permission.INTERNET" />
-11-->/downloads/novavpn/app/src/main/AndroidManifest.xml:3:5-67
-11-->/downloads/novavpn/app/src/main/AndroidManifest.xml:3:22-64
+11-->/downloads/novavpn/app/src/main/AndroidManifest.xml:4:5-67
+11-->/downloads/novavpn/app/src/main/AndroidManifest.xml:4:22-64
 12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-12-->/downloads/novavpn/app/src/main/AndroidManifest.xml:4:5-79
-12-->/downloads/novavpn/app/src/main/AndroidManifest.xml:4:22-76
+12-->/downloads/novavpn/app/src/main/AndroidManifest.xml:5:5-79
+12-->/downloads/novavpn/app/src/main/AndroidManifest.xml:5:22-76
 13    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-13-->/downloads/novavpn/app/src/main/AndroidManifest.xml:5:5-77
-13-->/downloads/novavpn/app/src/main/AndroidManifest.xml:5:22-74
+13-->/downloads/novavpn/app/src/main/AndroidManifest.xml:6:5-77
+13-->/downloads/novavpn/app/src/main/AndroidManifest.xml:6:22-74
 14    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-14-->/downloads/novavpn/app/src/main/AndroidManifest.xml:6:5-77
-14-->/downloads/novavpn/app/src/main/AndroidManifest.xml:6:22-74
+14-->/downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-77
+14-->/downloads/novavpn/app/src/main/AndroidManifest.xml:7:22-74
 15
 16    <permission
 16-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
@@ -33,131 +34,154 @@
 20-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
 21
 22    <application
-22-->/downloads/novavpn/app/src/main/AndroidManifest.xml:7:5-33:19
+22-->/downloads/novavpn/app/src/main/AndroidManifest.xml:10:5-45:19
 23        android:allowBackup="true"
-23-->/downloads/novavpn/app/src/main/AndroidManifest.xml:8:9-35
+23-->/downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-35
 24        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
 24-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
 25        android:extractNativeLibs="true"
-25-->/downloads/novavpn/app/src/main/AndroidManifest.xml:9:9-41
 26        android:label="@string/app_name"
-26-->/downloads/novavpn/app/src/main/AndroidManifest.xml:10:9-41
+26-->/downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-41
 27        android:supportsRtl="true"
-27-->/downloads/novavpn/app/src/main/AndroidManifest.xml:11:9-35
+27-->/downloads/novavpn/app/src/main/AndroidManifest.xml:13:9-35
 28        android:theme="@style/Theme.NovaVPN" >
-28-->/downloads/novavpn/app/src/main/AndroidManifest.xml:12:9-45
+28-->/downloads/novavpn/app/src/main/AndroidManifest.xml:14:9-45
 29        <activity
-29-->/downloads/novavpn/app/src/main/AndroidManifest.xml:13:9-22:20
+29-->/downloads/novavpn/app/src/main/AndroidManifest.xml:15:9-24:20
 30            android:name="com.sasahussein.novavpn.MainActivity"
-30-->/downloads/novavpn/app/src/main/AndroidManifest.xml:14:13-41
+30-->/downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-41
 31            android:exported="true"
-31-->/downloads/novavpn/app/src/main/AndroidManifest.xml:15:13-36
+31-->/downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-36
 32            android:screenOrientation="portrait"
-32-->/downloads/novavpn/app/src/main/AndroidManifest.xml:16:13-49
+32-->/downloads/novavpn/app/src/main/AndroidManifest.xml:18:13-49
 33            android:windowSoftInputMode="adjustResize" >
-33-->/downloads/novavpn/app/src/main/AndroidManifest.xml:17:13-55
+33-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:13-55
 34            <intent-filter>
-34-->/downloads/novavpn/app/src/main/AndroidManifest.xml:18:13-21:29
+34-->/downloads/novavpn/app/src/main/AndroidManifest.xml:20:13-23:29
 35                <action android:name="android.intent.action.MAIN" />
-35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:17-69
-35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:19:25-66
+35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:21:17-69
+35-->/downloads/novavpn/app/src/main/AndroidManifest.xml:21:25-66
 36
 37                <category android:name="android.intent.category.LAUNCHER" />
-37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:20:17-77
-37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:20:27-74
+37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:22:17-77
+37-->/downloads/novavpn/app/src/main/AndroidManifest.xml:22:27-74
 38            </intent-filter>
 39        </activity>
 40
 41        <service
-41-->/downloads/novavpn/app/src/main/AndroidManifest.xml:23:9-32:19
+41-->/downloads/novavpn/app/src/main/AndroidManifest.xml:25:9-34:19
 42            android:name="com.wireguard.android.backend.GoBackend$VpnService"
-42-->/downloads/novavpn/app/src/main/AndroidManifest.xml:24:13-78
+42-->/downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-78
 43            android:exported="false"
-43-->/downloads/novavpn/app/src/main/AndroidManifest.xml:26:13-37
+43-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-37
 44            android:foregroundServiceType="specialUse"
-44-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-55
+44-->/downloads/novavpn/app/src/main/AndroidManifest.xml:29:13-55
 45            android:permission="android.permission.BIND_VPN_SERVICE" >
-45-->/downloads/novavpn/app/src/main/AndroidManifest.xml:25:13-69
+45-->/downloads/novavpn/app/src/main/AndroidManifest.xml:27:13-69
 46            <property
-46-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:13-105
+46-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:13-105
 47                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-47-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:23-82
+47-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:23-82
 48                android:value="vpn" />
-48-->/downloads/novavpn/app/src/main/AndroidManifest.xml:28:83-102
+48-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:83-102
 49
 50            <intent-filter>
-50-->/downloads/novavpn/app/src/main/AndroidManifest.xml:29:13-31:29
+50-->/downloads/novavpn/app/src/main/AndroidManifest.xml:31:13-33:29
 51                <action android:name="android.net.VpnService" />
-51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:17-65
-51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:25-62
+51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:32:17-65
+51-->/downloads/novavpn/app/src/main/AndroidManifest.xml:32:25-62
 52            </intent-filter>
 53        </service>
-54
-55        <provider
-55-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
-56            android:name="androidx.startup.InitializationProvider"
-56-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
-57            android:authorities="com.sasahussein.novavpn.androidx-startup"
-57-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
-58            android:exported="false" >
-58-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
-59            <meta-data
-59-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-60                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-60-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-61                android:value="androidx.startup" />
-61-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
-62            <meta-data
-62-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:29:13-31:52
-63                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-63-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:30:17-78
-64                android:value="androidx.startup" />
-64-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:31:17-49
-65            <meta-data
-65-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
-66                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-66-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
-67                android:value="androidx.startup" />
-67-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
-68        </provider>
-69
-70        <receiver
-70-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
-71            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-71-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
-72            android:directBootAware="false"
-72-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
-73            android:enabled="true"
-73-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
-74            android:exported="true"
-74-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
-75            android:permission="android.permission.DUMP" >
-75-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
-76            <intent-filter>
-76-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
-77                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-77-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
-77-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
-78            </intent-filter>
-79            <intent-filter>
-79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
-80                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-80-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
-80-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
-81            </intent-filter>
-82            <intent-filter>
-82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
-83                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-83-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
-83-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
-84            </intent-filter>
-85            <intent-filter>
-85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
-86                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-86-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
-86-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
-87            </intent-filter>
-88        </receiver>
-89    </application>
-90
-91</manifest>
+54        <service
+54-->/downloads/novavpn/app/src/main/AndroidManifest.xml:35:9-44:19
+55            android:name="com.sasahussein.novavpn.MasqueService"
+55-->/downloads/novavpn/app/src/main/AndroidManifest.xml:36:13-42
+56            android:exported="false"
+56-->/downloads/novavpn/app/src/main/AndroidManifest.xml:38:13-37
+57            android:foregroundServiceType="specialUse"
+57-->/downloads/novavpn/app/src/main/AndroidManifest.xml:39:13-55
+58            android:permission="android.permission.BIND_VPN_SERVICE" >
+58-->/downloads/novavpn/app/src/main/AndroidManifest.xml:37:13-69
+59            <property
+59-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:13-105
+60                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+60-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:23-82
+61                android:value="vpn" />
+61-->/downloads/novavpn/app/src/main/AndroidManifest.xml:30:83-102
+62
+63            <intent-filter>
+63-->/downloads/novavpn/app/src/main/AndroidManifest.xml:31:13-33:29
+64                <action android:name="android.net.VpnService" />
+64-->/downloads/novavpn/app/src/main/AndroidManifest.xml:32:17-65
+64-->/downloads/novavpn/app/src/main/AndroidManifest.xml:32:25-62
+65            </intent-filter>
+66        </service>
+67
+68        <provider
+68-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+69            android:name="androidx.startup.InitializationProvider"
+69-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+70            android:authorities="com.sasahussein.novavpn.androidx-startup"
+70-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+71            android:exported="false" >
+71-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+72            <meta-data
+72-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+73                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+73-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+74                android:value="androidx.startup" />
+74-->[androidx.emoji2:emoji2:1.3.0] /home/sandbox/.gradle/caches/transforms-4/192474c036ec43764acdf6f3e34ae042/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+75            <meta-data
+75-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:29:13-31:52
+76                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+76-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:30:17-78
+77                android:value="androidx.startup" />
+77-->[androidx.lifecycle:lifecycle-process:2.8.4] /home/sandbox/.gradle/caches/transforms-4/5b8ea465910fd80be9fa1407ed6ac524/transformed/lifecycle-process-2.8.4/AndroidManifest.xml:31:17-49
+78            <meta-data
+78-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+79                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+80                android:value="androidx.startup" />
+80-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+81        </provider>
+82
+83        <receiver
+83-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+84            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+84-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+85            android:directBootAware="false"
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+86            android:enabled="true"
+86-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+87            android:exported="true"
+87-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+88            android:permission="android.permission.DUMP" >
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+89            <intent-filter>
+89-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+90                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+90-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+90-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+91            </intent-filter>
+92            <intent-filter>
+92-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+93                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+93-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+93-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+94            </intent-filter>
+95            <intent-filter>
+95-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+96                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+96-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+96-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+97            </intent-filter>
+98            <intent-filter>
+98-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+99                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+99-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+99-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/sandbox/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+100            </intent-filter>
+101        </receiver>
+102    </application>
+103
+104</manifest>

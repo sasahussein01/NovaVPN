@@ -53,6 +53,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvHandshake: TextView
     private lateinit var tvSession: TextView
 
+    private fun isMasque() = Prefs.engine(this) == "masque"
+
     private val permLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) startConnect() else {
             busy = false; render()
@@ -86,7 +88,7 @@ class MainActivity : AppCompatActivity() {
         backend = GoBackend(this)
         tunnel = AppTunnel("nova") { state ->
             runOnUiThread {
-                if (state != Tunnel.State.UP) { up = false; stopStats() }
+                if (state != Tunnel.State.UP && !isMasque()) { up = false; stopStats() }
                 render()
             }
         }
@@ -118,6 +120,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (isMasque()) {
+            up = Engine.phase == Engine.Phase.CONNECTED
+            if (up) { startedAt = System.currentTimeMillis(); startStats() } else stopStats()
+            render()
+            probeExit()
+            return
+        }
         lifecycleScope.launch {
             val live = withContext(Dispatchers.IO) {
                 val st = runCatching { backend.getState(tunnel) == Tunnel.State.UP }.getOrDefault(false)
@@ -139,7 +148,7 @@ class MainActivity : AppCompatActivity() {
         if (prep != null) permLauncher.launch(prep) else startConnect()
     }
 
-    /** Latest handshake seen by the tunnel itself. 0 means the tunnel has never come up. */
+    /** Latest handshake seen by the WireGuard engine itself. 0 means the tunnel has never come up. */
     private fun handshake(): Long = try {
         val st = backend.getStatistics(tunnel)
         val key = st.peers().firstOrNull()
@@ -156,9 +165,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Brings the tunnel up and only reports success once the server has answered a handshake.
-     * Returns null on success, or a reason the tunnel is not usable. Always leaves the VpnService
-     * down when it fails, so the phone never keeps a tunnel that swallows traffic.
+     * WireGuard: brings the tunnel up and only reports success once the server has answered a
+     * handshake. Returns null on success, or a reason the tunnel is not usable. Always leaves the
+     * VpnService down when it fails, so the phone never keeps a tunnel that swallows traffic.
      */
     private fun openTunnel(s: Server): String? {
         val base: String
@@ -201,6 +210,47 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startConnect() {
+        if (isMasque()) startMasque() else startWireGuard()
+    }
+
+    /** MASQUE: the service owns the tunnel and only reports connected once a real request got out. */
+    private fun startMasque() {
+        busy = true
+        up = false
+        tvIp.text = "IP  checking\u2026"
+        tvHandshake.text = "\u2014"
+        tvDown.text = "0.0"; tvUp.text = "0.0"; tvSession.text = ""
+        render()
+        Engine.reset()
+        MasqueService.start(this)
+        lifecycleScope.launch {
+            val t0 = System.currentTimeMillis()
+            while (System.currentTimeMillis() - t0 < 70000) {
+                when (Engine.phase) {
+                    Engine.Phase.CONNECTED -> {
+                        busy = false; up = true
+                        startedAt = System.currentTimeMillis()
+                        lastRx = 0; lastTx = 0; lastTick = 0; deadTicks = 0
+                        render(); startStats(); probeExit()
+                        return@launch
+                    }
+                    Engine.Phase.ERROR -> {
+                        busy = false; up = false
+                        render(); toast(Engine.detail); probeExit()
+                        return@launch
+                    }
+                    else -> delay(400)
+                }
+            }
+            busy = false; up = false
+            MasqueService.stop(this@MainActivity)
+            render()
+            toast("Could not connect: the tunnel timed out")
+            probeExit()
+        }
+    }
+
+    private fun startWireGuard() {
         val s = server ?: Servers.all(this).first()
         busy = true
         up = false
@@ -231,6 +281,19 @@ class MainActivity : AppCompatActivity() {
     private fun disconnect() {
         busy = true
         render()
+        if (isMasque()) {
+            lifecycleScope.launch {
+                MasqueService.stop(this@MainActivity)
+                Engine.reset()
+                busy = false
+                up = false
+                stopStats()
+                tvDown.text = "0.0"; tvUp.text = "0.0"; tvHandshake.text = "\u2014"; tvSession.text = ""
+                render()
+                probeExit()
+            }
+            return
+        }
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) } }
             busy = false
@@ -260,36 +323,52 @@ class MainActivity : AppCompatActivity() {
         deadTicks = 0
         statsJob = lifecycleScope.launch {
             while (isActive) {
-                val st = runCatching { backend.getStatistics(tunnel) }.getOrNull()
-                if (st != null) {
-                    val rx = st.totalRx()
-                    val tx = st.totalTx()
-                    val now = System.currentTimeMillis()
-                    if (lastTick > 0) {
-                        val dt = (now - lastTick).coerceAtLeast(1) / 1000.0
-                        tvDown.text = String.format(Locale.US, "%.1f", (rx - lastRx) * 8.0 / 1e6 / dt)
-                        tvUp.text = String.format(Locale.US, "%.1f", (tx - lastTx) * 8.0 / 1e6 / dt)
-                        // Sending with nothing coming back means the tunnel is dead, not idle.
-                        if ((tx - lastTx) > 0 && (rx - lastRx) == 0L) deadTicks++ else deadTicks = 0
-                    }
-                    lastRx = rx; lastTx = tx; lastTick = now
-                    val hs = handshake()
-                    tvHandshake.text = if (hs > 0) {
-                        val s = ((now - hs) / 1000).coerceAtLeast(0)
-                        if (s < 60) "${s}s" else "${s / 60}m"
-                    } else "\u2014"
-                    val secs = ((now - startedAt) / 1000).coerceAtLeast(0)
-                    val total = rx + tx
-                    val human = when {
-                        total > 1024 * 1024 * 1024 -> String.format(Locale.US, "%.2f GB", total / 1073741824.0)
-                        total > 1024 * 1024 -> String.format(Locale.US, "%.1f MB", total / 1048576.0)
-                        else -> String.format(Locale.US, "%.0f KB", total / 1024.0)
-                    }
-                    tvSession.text = String.format(Locale.US, "SESSION %02d:%02d  \u00B7  %s", secs / 60, secs % 60, human)
-                    if (deadTicks >= 10) {
-                        dropDead("No reply from the tunnel \u2014 disconnected")
+                val masque = isMasque()
+                var rx = 0L
+                var tx = 0L
+                if (masque) {
+                    rx = Engine.rx
+                    tx = Engine.tx
+                } else {
+                    val st = runCatching { backend.getStatistics(tunnel) }.getOrNull()
+                    if (st != null) { rx = st.totalRx(); tx = st.totalTx() }
+                }
+                val now = System.currentTimeMillis()
+                if (lastTick > 0) {
+                    val dt = (now - lastTick).coerceAtLeast(1) / 1000.0
+                    tvDown.text = String.format(Locale.US, "%.1f", (rx - lastRx) * 8.0 / 1e6 / dt)
+                    tvUp.text = String.format(Locale.US, "%.1f", (tx - lastTx) * 8.0 / 1e6 / dt)
+                    if (!masque && (tx - lastTx) > 0 && (rx - lastRx) == 0L) deadTicks++ else deadTicks = 0
+                }
+                lastRx = rx; lastTx = tx; lastTick = now
+                if (masque) {
+                    tvHandshake.text = "QUIC"
+                    if (Engine.phase != Engine.Phase.CONNECTED) {
+                        up = false
+                        stopStats()
+                        render()
+                        toast(if (Engine.detail.isEmpty()) "Tunnel closed" else Engine.detail)
+                        probeExit()
                         return@launch
                     }
+                } else {
+                    val hs = handshake()
+                    tvHandshake.text = if (hs > 0) {
+                        val s2 = ((now - hs) / 1000).coerceAtLeast(0)
+                        if (s2 < 60) "${s2}s" else "${s2 / 60}m"
+                    } else "\u2014"
+                }
+                val secs = ((now - startedAt) / 1000).coerceAtLeast(0)
+                val total = rx + tx
+                val human = when {
+                    total > 1024 * 1024 * 1024 -> String.format(Locale.US, "%.2f GB", total / 1073741824.0)
+                    total > 1024 * 1024 -> String.format(Locale.US, "%.1f MB", total / 1048576.0)
+                    else -> String.format(Locale.US, "%.0f KB", total / 1024.0)
+                }
+                tvSession.text = String.format(Locale.US, "SESSION %02d:%02d  \u00B7  %s", secs / 60, secs % 60, human)
+                if (!masque && deadTicks >= 10) {
+                    dropDead("No reply from the tunnel \u2014 disconnected")
+                    return@launch
                 }
                 delay(1000)
             }
@@ -301,6 +380,18 @@ class MainActivity : AppCompatActivity() {
     /** The exit IP only ever comes from a request that went through a live tunnel. */
     private fun probeExit() {
         val wasUp = up
+        if (isMasque()) {
+            val ip = Engine.exitIp
+            tvIp.text = when {
+                wasUp && ip != null -> {
+                    val cc = Engine.exitCountry
+                    if (cc != null) "IP  $ip  \u00B7  $cc" else "IP  $ip"
+                }
+                wasUp -> "IP  unavailable"
+                else -> "IP  not connected"
+            }
+            return
+        }
         lifecycleScope.launch {
             val e = withContext(Dispatchers.IO) { if (wasUp) Trace.v4() else null }
             tvIp.text = when {
@@ -316,7 +407,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun render() {
         val s = server ?: Servers.all(this).first()
-        tvCountry.text = if (s.isWarp) "Fastest \u00B7 Auto" else s.country
+        tvCountry.text = if (isMasque()) "MASQUE \u00B7 Auto" else if (s.isWarp) "Fastest \u00B7 Auto" else s.country
         tvFlag.text = s.flag
         tvStatus.text = when {
             busy && up -> getString(R.string.disconnecting)
@@ -373,6 +464,14 @@ class MainActivity : AppCompatActivity() {
     /** Everything the app can tell about whether traffic is really leaving through the tunnel. */
     private fun runCheck(): String {
         val sb = StringBuilder()
+        if (isMasque() && Engine.phase == Engine.Phase.CONNECTED) {
+            val t = Masque.traceViaProxy()
+            sb.append(if (t != null)
+                "Tunnel exit  ${t.first}  ${t.second}  warp ${if (t.third) "on" else "off"}"
+            else "Tunnel exit  no answer")
+            sb.append("\nEngine  MASQUE (HTTP/3)")
+            return sb.toString()
+        }
         val v4 = Trace.v4()
         sb.append(if (v4?.ip != null)
             "IPv4 exit  ${v4.ip}  ${v4.country ?: ""}  warp ${if (v4.warp) "on" else "off"}"
@@ -394,7 +493,20 @@ class MainActivity : AppCompatActivity() {
     private fun showSettings() {
         val dlg = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_settings, null)
-        v.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN " + BuildConfig.VERSION_NAME + " \u00B7 WireGuard"
+        v.findViewById<TextView>(R.id.tvVersion).text = "Nova VPN " + BuildConfig.VERSION_NAME + " \u00B7 WireGuard + MASQUE"
+        val engineSub = v.findViewById<TextView>(R.id.tvEngineSub)
+        fun showEngine() {
+            engineSub.text = if (Prefs.engine(this) == "masque")
+                "MASQUE (HTTP/3) \u00B7 tap to switch" else "WireGuard \u00B7 tap to switch"
+        }
+        showEngine()
+        v.findViewById<View>(R.id.rowEngine).setOnClickListener {
+            val next = if (Prefs.engine(this) == "masque") "wireguard" else "masque"
+            Prefs.setEngine(this, next)
+            showEngine()
+            if (up) disconnect()
+            render()
+        }
         v.findViewById<View>(R.id.rowAlwaysOn).setOnClickListener {
             runCatching {
                 startActivity(Intent("android.settings.VPN_SETTINGS"))
@@ -419,7 +531,6 @@ class MainActivity : AppCompatActivity() {
             val sink = java.util.Collections.synchronizedList(ArrayList<String>())
             lifecycleScope.launch {
                 val job = launch(Dispatchers.IO) { Masque.run(this@MainActivity, sink) }
-                // Show each step as it happens, so a slow registration does not look like a hang.
                 while (job.isActive) {
                     val text = synchronized(sink) { sink.joinToString("\n") }
                     if (text.isNotEmpty()) out.text = text

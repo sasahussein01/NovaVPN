@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.sasahussein.novavpn.ShotTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:24:10" hostname="modal" time="8.679">
+<testsuite name="com.sasahussein.novavpn.ShotTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:34:50" hostname="modal" time="9.292">
   <properties/>
-  <testcase name="locationSheet" classname="com.sasahussein.novavpn.ShotTest" time="7.071"/>
-  <testcase name="mainConnected" classname="com.sasahussein.novavpn.ShotTest" time="0.862"/>
-  <testcase name="settingsSheet" classname="com.sasahussein.novavpn.ShotTest" time="0.342"/>
-  <testcase name="mainDisconnected" classname="com.sasahussein.novavpn.ShotTest" time="0.403"/>
+  <testcase name="locationSheet" classname="com.sasahussein.novavpn.ShotTest" time="7.587"/>
+  <testcase name="mainConnected" classname="com.sasahussein.novavpn.ShotTest" time="0.906"/>
+  <testcase name="settingsSheet" classname="com.sasahussein.novavpn.ShotTest" time="0.393"/>
+  <testcase name="mainDisconnected" classname="com.sasahussein.novavpn.ShotTest" time="0.404"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

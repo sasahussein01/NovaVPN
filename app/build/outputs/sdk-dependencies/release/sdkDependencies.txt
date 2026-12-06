@@ -782,6 +782,11 @@ library {
     value: 1
   }
 }
+library {
+  digests {
+    sha256: "\256\212.\226\270\vN\314\314\3207\200ZK\264\242x\t\f\211\333\312\350\274o\313v4\351\242U\271"
+  }
+}
 library_dependencies {
   library_dep_index: 1
 }
@@ -1279,6 +1284,7 @@ module_dependencies {
   dependency_index: 26
   dependency_index: 20
   dependency_index: 65
+  dependency_index: 66
 }
 repositories {
   maven_repo {

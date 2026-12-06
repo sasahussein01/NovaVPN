@@ -38,6 +38,7 @@ id ping
 id ring
 id rowAlwaysOn
 id rowCheck
+id rowEngine
 id rowImport
 id rowMasque
 id rowRefresh
@@ -46,6 +47,7 @@ id subtitle
 id tvCheck
 id tvCountry
 id tvDown
+id tvEngineSub
 id tvFlag
 id tvHandshake
 id tvIp
