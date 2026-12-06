@@ -1,4 +1,4 @@
-#Sun Dec 06 15:59:51 EET 2026
+#Sun Dec 06 16:02:41 EET 2026
 base.1=/downloads/novavpn/app/build/intermediates/global_synthetics_dex/release/mergeReleaseGlobalSynthetics/classes.dex
 path.1=classes.dex
 base.0=/downloads/novavpn/app/build/intermediates/dex/release/mergeDexRelease/classes.dex

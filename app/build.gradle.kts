@@ -14,7 +14,7 @@ android {
         versionCode = 4
         versionName = "1.1.0-test"
         resourceConfigurations += listOf("en", "ar")
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
